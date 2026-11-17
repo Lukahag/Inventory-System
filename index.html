@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lagerverwaltung</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header mit Navigation -->
+  <header>
+    <div class="header-container">
+      <h1>🏭 Lagerverwaltung</h1>
+      <nav>
+        <button onclick="window.location.href='index.html'" class="nav-btn active">🏠 Start</button>
+        <button onclick="window.location.href='suche.html'" class="nav-btn">🔍 Suche</button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">⚙️ Verwaltung</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="container">
+    <div class="welcome-box">
+      <h2>Willkommen zur Lagerverwaltung</h2>
+      <p>Wähle eine Aktion:</p>
+      <div class="action-buttons">
+        <button onclick="window.location.href='suche.html'" class="action-btn">
+          🔍 Artikel suchen
+        </button>
+        <button onclick="window.location.href='verwaltung.html'" class="action-btn">
+          ⚙️ Lager verwalten
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Artikel suchen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header mit Navigation -->
+  <header>
+    <div class="header-container">
+      <h1>🏭 Lagerverwaltung</h1>
+      <nav>
+        <button onclick="window.location.href='index.html'" class="nav-btn">🏠 Start</button>
+        <button onclick="window.location.href='suche.html'" class="nav-btn active">🔍 Suche</button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">⚙️ Verwaltung</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Suchbereich -->
+  <main class="container">
+    <div class="search-section">
+      <h2>🔍 Artikel suchen</h2>
+      <div class="search-group">
+        <input type="text" id="searchInput" placeholder="Suche nach Artikel..." />
+        <button id="searchBtn" class="primary-btn">Suchen</button>
+      </div>
+      <div id="searchResults" class="results-list"></div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
