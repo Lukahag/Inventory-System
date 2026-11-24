@@ -7,12 +7,18 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Header mit Navigation -->
+  <!-- Blauer Balken oben (ohne Text) -->
+  <div class="top-bar"></div>
+
+  <!-- Header mit Logo und Navigation -->
   <header>
     <div class="header-container">
-      <h1>Lagerverwaltung</h1>
+      <div class="logo-container">
+        <a href="index.html">
+          <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
+        </a>
+      </div>
       <nav>
-        <button onclick="window.location.href='index.html'" class="nav-btn">Start</button>
         <button onclick="window.location.href='suche.html'" class="nav-btn">Suche</button>
         <button onclick="window.location.href='verwaltung.html'" class="nav-btn active">Verwaltung</button>
       </nav>

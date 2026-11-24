@@ -5,18 +5,24 @@
 }
 
 body {
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Open Sans', sans-serif;
   background-color: #f0f2f5;
   color: #333;
   min-height: 100vh;
 }
 
-/* Header */
+
+.top-bar {
+  background-color: #004A99; 
+  height: 20px;
+  width: 100%;
+}
+
+/* Header (weiß) */
 header {
-  background-color: #2c3e50;
-  color: white;
+  background-color: white;
   padding: 15px 0;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 .header-container {
@@ -29,11 +35,18 @@ header {
   flex-wrap: wrap;
 }
 
-.header-container h1 {
-  font-size: 24px;
-  margin: 0;
+/* Logo */
+.logo-container {
+  display: flex;
+  align-items: center;
 }
 
+.logo {
+  height: 60px;
+  width: auto;
+}
+
+/* Navigation */
 nav {
   display: flex;
   gap: 10px;
@@ -43,8 +56,8 @@ nav {
 .nav-btn {
   padding: 10px 20px;
   background-color: transparent;
-  color: white;
-  border: 2px solid white;
+  color: #004A99;
+  border: 2px solid #004A99;
   border-radius: 5px;
   cursor: pointer;
   font-size: 14px;
@@ -52,13 +65,13 @@ nav {
 }
 
 .nav-btn:hover {
-  background-color: white;
-  color: #2c3e50;
+  background-color: #004A99;
+  color: white;
 }
 
 .nav-btn.active {
-  background-color: #3498db;
-  border-color: #3498db;
+  background-color: #004A99;
+  color: white;
 }
 
 /* Hauptinhalt */
@@ -92,7 +105,7 @@ nav {
 
 .action-btn {
   padding: 20px 40px;
-  background-color: #3498db;
+  background-color: #004A99;
   color: white;
   border: none;
   border-radius: 8px;
@@ -102,7 +115,7 @@ nav {
 }
 
 .action-btn:hover {
-  background-color: #2980b9;
+  background-color: #003366;
   transform: translateY(-2px);
 }
 
@@ -170,7 +183,7 @@ nav {
 /* Buttons */
 .primary-btn {
   padding: 12px 20px;
-  background-color: #3498db;
+  background-color: #004a99;
   color: white;
   border: none;
   border-radius: 5px;
@@ -180,7 +193,7 @@ nav {
 }
 
 .primary-btn:hover {
-  background-color: #2980b9;
+  background-color: #003366;
 }
 
 .secondary-btn {
@@ -316,4 +329,62 @@ nav {
   .form-group select {
     width: 100%;
   }
+}
+
+/* Logo */
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo-container a {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logo {
+  height: 80px;
+  width: auto;
+  transition: opacity 0.3s;
+}
+
+.logo:hover {
+  opacity: 0.8;
+}
+
+/* Suchfeld mit X-Button */
+.search-input-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  padding: 12px;
+  padding-right: 60px; /* Platz für den X-Button */
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #999;
+  cursor: pointer;
+  padding: 5px;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.clear-btn:hover {
+  color: #e74c3c;
 }

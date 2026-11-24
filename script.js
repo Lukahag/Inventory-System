@@ -224,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Suchseite
   const searchBtn = document.getElementById('searchBtn');
   const searchInput = document.getElementById('searchInput');
+  const clearSearchBtn = document.getElementById('clearSearchBtn');
   
   if (searchBtn) {
     searchBtn.addEventListener('click', searchArtikel);
@@ -233,6 +234,20 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
         searchArtikel();
+      }
+    });
+  }
+  
+  // X-Button zum Löschen der Sucheingabe
+  if (clearSearchBtn && searchInput) {
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+      
+      // Ergebnisse leeren
+      const searchResults = document.getElementById('searchResults');
+      if (searchResults) {
+        searchResults.innerHTML = '';
       }
     });
   }
