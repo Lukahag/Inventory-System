@@ -183,6 +183,21 @@ nav {
   background-color: #2980b9;
 }
 
+.secondary-btn {
+  padding: 12px 20px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s;
+}
+
+.secondary-btn:hover {
+  background-color: #5a6268;
+}
+
 /* Listen */
 .list {
   list-style: none;
@@ -211,6 +226,15 @@ nav {
   font-size: 12px;
 }
 
+.edit-btn {
+  background-color: #28a745 !important;
+  margin-right: 5px;
+}
+
+.edit-btn:hover {
+  background-color: #218838 !important;
+}
+
 /* Ergebnisse */
 .results-list {
   margin-top: 20px;
@@ -222,6 +246,59 @@ nav {
   border: 1px solid #c0d8f0;
   border-radius: 4px;
   margin-bottom: 10px;
+}
+
+/* Bearbeiten-Formular */
+.edit-form {
+  background-color: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.edit-form h3 {
+  color: #856404;
+  margin-bottom: 15px;
+}
+
+/* Toast-Nachricht */
+.message-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 25px;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  animation: slideIn 0.3s ease;
+}
+
+.message-toast.success {
+  background-color: #28a745;
+}
+
+.message-toast.error {
+  background-color: #dc3545;
+}
+
+.message-toast.fade-out {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 /* Responsive */

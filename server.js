@@ -165,6 +165,36 @@ app.get('/api/artikel/search', async (req, res) => {
 });
 
 // Start Server
+
+// PUT /api/artikel/:id – Artikel bearbeiten
+app.put('/api/artikel/:id', async (req, res) => {
+  const { id } = req.params;
+  const { name, menge, lagerort_id } = req.body;
+  
+  if (!name || !menge || !lagerort_id) {
+    return res.status(400).json({ error: 'Name, Menge und Lagerort-ID sind erforderlich' });
+  }
+  
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/artikel?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ name, menge, lagerort_id })
+    });
+    
+    const data = await checkSupabaseResponse(response);
+    res.json(data);
+  } catch (err) {
+    console.error('Server Fehler:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
 app.listen(PORT, () => {
   console.log(`🚀 API läuft auf http://localhost:${PORT}`);
 });

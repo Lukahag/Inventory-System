@@ -10,11 +10,11 @@
   <!-- Header mit Navigation -->
   <header>
     <div class="header-container">
-      <h1>🏭 Lagerverwaltung</h1>
+      <h1>Lagerverwaltung</h1>
       <nav>
-        <button onclick="window.location.href='index.html'" class="nav-btn">🏠 Start</button>
-        <button onclick="window.location.href='suche.html'" class="nav-btn">🔍 Suche</button>
-        <button onclick="window.location.href='verwaltung.html'" class="nav-btn active">⚙️ Verwaltung</button>
+        <button onclick="window.location.href='index.html'" class="nav-btn">Start</button>
+        <button onclick="window.location.href='suche.html'" class="nav-btn">Suche</button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn active">Verwaltung</button>
       </nav>
     </div>
   </header>
@@ -23,7 +23,7 @@
   <main class="container">
     <!-- Lagerorte -->
     <div class="section">
-      <h2>📦 Lagerorte</h2>
+      <h2>Lagerorte</h2>
       <div class="form-group">
         <input type="text" id="raumInput" placeholder="Raum" />
         <input type="text" id="schrankInput" placeholder="Schrank" />
@@ -35,7 +35,7 @@
 
     <!-- Artikel -->
     <div class="section">
-      <h2>📦 Artikel</h2>
+      <h2>Artikel</h2>
       <div class="form-group">
         <select id="lagerortSelect"></select>
         <input type="text" id="artikelName" placeholder="Artikelname" />
@@ -43,6 +43,19 @@
         <button id="addArtikelBtn" class="primary-btn">Hinzufügen</button>
       </div>
       <ul id="artikelList" class="list"></ul>
+    </div>
+
+    <!-- Bearbeiten-Formular (versteckt) -->
+    <div id="editForm" class="edit-form" style="display: none;">
+      <h3>Artikel bearbeiten</h3>
+      <div class="form-group">
+        <input type="hidden" id="editArtikelId" />
+        <input type="text" id="editArtikelName" placeholder="Artikelname" />
+        <input type="number" id="editArtikelMenge" placeholder="Menge" min="1" value="1" />
+        <select id="editLagerortSelect"></select>
+        <button id="saveEditBtn" class="primary-btn">Speichern</button>
+        <button id="cancelEditBtn" class="secondary-btn">Abbrechen</button>
+      </div>
     </div>
   </main>
 
