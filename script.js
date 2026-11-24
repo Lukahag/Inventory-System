@@ -1,7 +1,243 @@
 // API-URL
 const API_URL = 'http://localhost:5000';
 
-// Suchfunktion (für suche.html)
+// ============================================
+// BENUTZER-SESSION
+// ============================================
+const currentUser = JSON.parse(localStorage.getItem('user'));
+
+function updateUserDisplay() {
+  const userDisplay = document.getElementById('userDisplay');
+  if (userDisplay) {
+    if (currentUser) {
+      userDisplay.textContent = `Angemeldet als: ${currentUser.vorname} ${currentUser.nachname}`;
+    } else {
+      userDisplay.textContent = '';
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', updateUserDisplay);
+
+// ============================================
+// ADMIN-ZUGRIFF PRÜFEN
+// ============================================
+function checkAdminAccess() {
+  const currentUser = JSON.parse(localStorage.getItem('user'));
+  
+  // Wenn nicht eingeloggt → zur Login-Seite
+  if (!currentUser) {
+    window.location.href = 'login.html';
+    return;
+  }
+  
+  // Wenn kein Admin → zur Startseite
+  if (!currentUser.ist_admin) {
+    window.location.href = 'index.html';
+    return;
+  }
+}
+
+// ============================================
+// STARTSEITE: LOGIN-STATUS PRÜFEN
+// ============================================
+function checkLoginStatus() {
+  const currentUser = JSON.parse(localStorage.getItem('user'));
+  
+  if (currentUser) {
+    // Angemeldet – Login-Button verstecken
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const welcomeLoginBtn = document.getElementById('welcomeLoginBtn');
+    const welcomeSucheBtn = document.getElementById('welcomeSucheBtn');
+    const welcomeVerwaltungBtn = document.getElementById('welcomeVerwaltungBtn');
+    const welcomeText = document.getElementById('welcomeText');
+    
+    if (loginBtn) loginBtn.style.display = 'none';
+    if (logoutBtn) logoutBtn.style.display = 'block';
+    if (welcomeLoginBtn) welcomeLoginBtn.style.display = 'none';
+    if (welcomeSucheBtn) welcomeSucheBtn.style.display = 'block';
+    if (welcomeVerwaltungBtn) welcomeVerwaltungBtn.style.display = 'block';
+    if (welcomeText) welcomeText.textContent = `Willkommen, ${currentUser.vorname} ${currentUser.nachname}!`;
+    
+    // Admin-Button nur für Admins anzeigen
+    const adminBtn = document.getElementById('adminBtn');
+    if (adminBtn && currentUser.ist_admin) {
+      adminBtn.style.display = 'block';
+    }
+  }
+}
+
+// ============================================
+// LOGIN-FUNKTIONEN
+// ============================================
+async function login() {
+  const kuerzel = document.getElementById('loginKuerzel').value.trim();
+  const passwort = document.getElementById('loginPasswort').value;
+  
+  if (!kuerzel || !passwort) {
+    showMessage('Bitte Kürzel und Passwort eingeben', 'error');
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_URL}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kuerzel, passwort })
+    });
+    const data = await res.json();
+    
+    if (!res.ok) {
+      showMessage(data.error, 'error');
+      return;
+    }
+    
+    // Login erfolgreich
+    localStorage.setItem('user', JSON.stringify(data));
+    
+    // Wenn Passwort geändert werden muss
+    if (data.muss_passwort_aendern) {
+      window.location.href = 'passwort-aendern.html';
+    } else if (data.ist_admin) {
+      window.location.href = 'admin.html';
+    } else {
+      window.location.href = 'suche.html';
+    }
+  } catch (err) {
+    showMessage('Fehler: ' + err.message, 'error');
+  }
+}
+
+function logout() {
+  localStorage.removeItem('user');
+  window.location.href = 'index.html';
+}
+
+// ============================================
+// PASSWORT-ÄNDERUNG
+// ============================================
+async function passwortAendern() {
+  const altesPasswort = document.getElementById('altesPasswort').value;
+  const neuesPasswort = document.getElementById('neuesPasswort').value;
+  const neuesPasswort2 = document.getElementById('neuesPasswort2').value;
+  
+  if (!altesPasswort || !neuesPasswort || !neuesPasswort2) {
+    showMessage('Bitte alle Felder ausfüllen', 'error');
+    return;
+  }
+  
+  if (neuesPasswort !== neuesPasswort2) {
+    showMessage('Die neuen Passwörter stimmen nicht überein', 'error');
+    return;
+  }
+  
+  if (neuesPasswort.length < 6) {
+    showMessage('Passwort muss mindestens 6 Zeichen haben', 'error');
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_URL}/api/passwort-aendern`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kuerzel: currentUser.kuerzel,
+        altes_passwort: altesPasswort,
+        neues_passwort: neuesPasswort
+      })
+    });
+    const data = await res.json();
+    
+    if (!res.ok) {
+      showMessage(data.error, 'error');
+      return;
+    }
+    
+    showMessage('Passwort erfolgreich geändert!', 'success');
+    
+    // Benutzer aktualisieren
+    currentUser.muss_passwort_aendern = false;
+    localStorage.setItem('user', JSON.stringify(currentUser));
+    
+    // Weiterleitung
+    if (currentUser.ist_admin) {
+      window.location.href = 'admin.html';
+    } else {
+      window.location.href = 'suche.html';
+    }
+  } catch (err) {
+    showMessage('Fehler: ' + err.message, 'error');
+  }
+}
+
+// ============================================
+// ADMIN-FUNKTIONEN
+// ============================================
+async function createUser() {
+  const vorname = document.getElementById('vornameInput').value.trim();
+  const nachname = document.getElementById('nachnameInput').value.trim();
+  const initialPasswort = document.getElementById('initialPasswortInput').value;
+  
+  if (!vorname || !nachname || !initialPasswort) {
+    showMessage('Bitte alle Felder ausfüllen', 'error');
+    return;
+  }
+  
+  if (initialPasswort.length < 6) {
+    showMessage('Initialpasswort muss mindestens 6 Zeichen haben', 'error');
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_URL}/api/benutzer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vorname, nachname, initialpasswort: initialPasswort })
+    });
+    const data = await res.json();
+    
+    if (!res.ok) {
+      showMessage('Fehler: ' + data.error, 'error');
+      return;
+    }
+    
+    const kuerzelOutput = document.getElementById('kuerzelOutput');
+    kuerzelOutput.textContent = `Benutzer erstellt! Kürzel: ${data.kuerzel}, Initialpasswort: ${initialPasswort}`;
+    
+    loadBenutzer();
+    
+    document.getElementById('vornameInput').value = '';
+    document.getElementById('nachnameInput').value = '';
+    document.getElementById('initialPasswortInput').value = 'ops2027';
+  } catch (err) {
+    showMessage('Fehler: ' + err.message, 'error');
+  }
+}
+
+async function loadBenutzer() {
+  const benutzerList = document.getElementById('benutzerList');
+  
+  if (!benutzerList) return;
+  
+  try {
+    const res = await fetch(`${API_URL}/api/benutzer`);
+    const data = await res.json();
+    
+    benutzerList.innerHTML = '';
+    data.forEach(benutzer => {
+      const li = document.createElement('li');
+      li.textContent = `${benutzer.vorname} ${benutzer.nachname} - Kürzel: ${benutzer.kuerzel} ${benutzer.ist_admin ? '(Admin)' : ''} ${benutzer.muss_passwort_aendern ? '(Passwort muss geändert werden)' : ''}`;
+      benutzerList.appendChild(li);
+    });
+  } catch (err) {
+    console.error('Fehler beim Laden der Benutzer:', err);
+  }
+}
+
+// ============================================
+// SUCHFUNKTION
+// ============================================
 async function searchArtikel() {
   const searchInput = document.getElementById('searchInput');
   const searchResults = document.getElementById('searchResults');
@@ -34,7 +270,9 @@ async function searchArtikel() {
   }
 }
 
-// Verwaltungsfunktionen (für verwaltung.html)
+// ============================================
+// VERWALTUNGSFUNKTIONEN
+// ============================================
 async function loadLagerorte() {
   const lagerorteList = document.getElementById('lagerorteList');
   const lagerortSelect = document.getElementById('lagerortSelect');
@@ -53,7 +291,6 @@ async function loadLagerorte() {
       lagerorteList.appendChild(li);
     });
     
-    // Dropdown für neues Formular
     lagerortSelect.innerHTML = '<option value="">Wähle Lagerort</option>';
     data.forEach(item => {
       const option = document.createElement('option');
@@ -62,7 +299,6 @@ async function loadLagerorte() {
       lagerortSelect.appendChild(option);
     });
     
-    // Dropdown für Bearbeiten-Formular
     if (editLagerortSelect) {
       editLagerortSelect.innerHTML = '<option value="">Wähle Lagerort</option>';
       data.forEach(item => {
@@ -105,7 +341,9 @@ async function loadArtikel() {
   }
 }
 
-// Bearbeiten-Funktion
+// ============================================
+// BEARBEITEN-FUNKTIONEN
+// ============================================
 async function editArtikel(id) {
   const editForm = document.getElementById('editForm');
   const editArtikelId = document.getElementById('editArtikelId');
@@ -114,7 +352,6 @@ async function editArtikel(id) {
   const editLagerortSelect = document.getElementById('editLagerortSelect');
   
   try {
-    // Artikel laden
     const res = await fetch(`${API_URL}/api/artikel`);
     const data = await res.json();
     const artikel = data.find(item => item.id === id);
@@ -124,13 +361,11 @@ async function editArtikel(id) {
       return;
     }
     
-    // Formular ausfüllen
     editArtikelId.value = artikel.id;
     editArtikelName.value = artikel.name;
     editArtikelMenge.value = artikel.menge;
     editLagerortSelect.value = artikel.lagerort_id;
     
-    // Formular anzeigen
     editForm.style.display = 'block';
     editForm.scrollIntoView({ behavior: 'smooth' });
   } catch (err) {
@@ -138,7 +373,6 @@ async function editArtikel(id) {
   }
 }
 
-// Speichern-Funktion
 async function saveEdit() {
   const editArtikelId = document.getElementById('editArtikelId');
   const editArtikelName = document.getElementById('editArtikelName');
@@ -176,13 +410,11 @@ async function saveEdit() {
   }
 }
 
-// Abbrechen-Funktion
 function cancelEdit() {
   const editForm = document.getElementById('editForm');
   editForm.style.display = 'none';
 }
 
-// Löschen-Funktion
 async function deleteArtikel(id) {
   try {
     const res = await fetch(`${API_URL}/api/artikel/${id}`, {
@@ -200,27 +432,61 @@ async function deleteArtikel(id) {
   }
 }
 
-// Nachricht anzeigen (statt alert)
+// ============================================
+// NACHRICHT ANZEIGEN
+// ============================================
 function showMessage(text, type = 'success') {
-  // Bestehende Nachricht entfernen
   const existing = document.querySelector('.message-toast');
   if (existing) existing.remove();
   
-  // Neue Nachricht erstellen
   const toast = document.createElement('div');
   toast.className = `message-toast ${type}`;
   toast.textContent = text;
   document.body.appendChild(toast);
   
-  // Nach 2 Sekunden ausblenden
   setTimeout(() => {
     toast.classList.add('fade-out');
     setTimeout(() => toast.remove(), 500);
   }, 2000);
 }
 
-// Event-Listener
+// ============================================
+// EVENT-LISTENER
+// ============================================
 document.addEventListener('DOMContentLoaded', () => {
+  // Admin-Seite: Zugriff nur für Admins
+  const adminPage = document.getElementById('adminPage');
+  if (adminPage) {
+    checkAdminAccess();
+  }
+  
+  // Startseite: Login-Status prüfen
+  checkLoginStatus();
+  
+  // Admin-Button nur für Admins anzeigen
+  const adminBtn = document.getElementById('adminBtn');
+  if (adminBtn && currentUser && currentUser.ist_admin) {
+    adminBtn.style.display = 'block';
+  }
+  
+  // Login-Formular
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      login();
+    });
+  }
+  
+  // Passwort-Änderung
+  const passwortForm = document.getElementById('passwortForm');
+  if (passwortForm) {
+    passwortForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      passwortAendern();
+    });
+  }
+  
   // Suchseite
   const searchBtn = document.getElementById('searchBtn');
   const searchInput = document.getElementById('searchInput');
@@ -238,13 +504,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   
-  // X-Button zum Löschen der Sucheingabe
   if (clearSearchBtn && searchInput) {
     clearSearchBtn.addEventListener('click', () => {
       searchInput.value = '';
       searchInput.focus();
       
-      // Ergebnisse leeren
       const searchResults = document.getElementById('searchResults');
       if (searchResults) {
         searchResults.innerHTML = '';
@@ -341,6 +605,13 @@ document.addEventListener('DOMContentLoaded', () => {
   
   if (cancelEditBtn) {
     cancelEditBtn.addEventListener('click', cancelEdit);
+  }
+  
+  // Admin-Seite
+  const createUserBtn = document.getElementById('createUserBtn');
+  if (createUserBtn) {
+    createUserBtn.addEventListener('click', createUser);
+    loadBenutzer();
   }
   
   // Initial laden

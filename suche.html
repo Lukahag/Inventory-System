@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Artikel suchen</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <!-- Blauer Balken oben (ohne Text) -->
-  <div class="top-bar"></div>
+  <div class="top-bar">
+    <span id="userDisplay" class="user-display"></span>
+  </div>
 
-  <!-- Header mit Logo und Navigation -->
   <header>
     <div class="header-container">
       <div class="logo-container">
@@ -19,13 +20,22 @@
         </a>
       </div>
       <nav>
-        <button onclick="window.location.href='suche.html'" class="nav-btn active">Suche</button>
-        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">Verwaltung</button>
+        <button onclick="window.location.href='suche.html'" class="nav-btn active">
+          <i class="fa-solid fa-magnifying-glass"></i> Suche
+        </button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">
+          <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
+        </button>
+        <button id="adminBtn" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+        <button onclick="logout()" class="nav-btn">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
       </nav>
     </div>
   </header>
 
-  <!-- Suchbereich -->
   <main class="container">
     <div class="search-section">
       <h2>Artikel suchen</h2>
@@ -34,7 +44,9 @@
           <input type="text" id="searchInput" placeholder="Suche nach Artikel..." />
           <button id="clearSearchBtn" class="clear-btn" title="Eingabe löschen">&times;</button>
         </div>
-        <button id="searchBtn" class="primary-btn">Suchen</button>
+        <button id="searchBtn" class="primary-btn">
+          <i class="fa-solid fa-magnifying-glass"></i> Suchen
+        </button>
       </div>
       <div id="searchResults" class="results-list"></div>
     </div>

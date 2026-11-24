@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Passwort ändern</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="top-bar"></div>
+
+  <header>
+    <div class="header-container">
+      <div class="logo-container">
+        <a href="index.html">
+          <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="login-box">
+      <h2>Passwort ändern</h2>
+      <p>Bitte ändere dein Passwort:</p>
+      
+      <form id="passwortForm">
+        <div class="form-group">
+          <input type="password" id="altesPasswort" placeholder="Altes Passwort" required />
+        </div>
+        
+        <div class="form-group">
+          <input type="password" id="neuesPasswort" placeholder="Neues Passwort (min. 6 Zeichen)" required />
+        </div>
+        
+        <div class="form-group">
+          <input type="password" id="neuesPasswort2" placeholder="Neues Passwort wiederholen" required />
+        </div>
+        
+        <button type="submit" class="primary-btn">Passwort ändern</button>
+      </form>
+      
+      <p id="passwortMessage" class="login-message"></p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
