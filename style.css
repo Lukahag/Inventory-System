@@ -28,7 +28,7 @@ body {
   font-weight: bold;
 }
 
-/* Header (weiß) */
+/* Header */
 header {
   background-color: white;
   padding: 15px 0;
@@ -45,7 +45,6 @@ header {
   flex-wrap: wrap;
 }
 
-/* Logo */
 .logo-container {
   display: flex;
   align-items: center;
@@ -67,7 +66,6 @@ header {
   opacity: 0.8;
 }
 
-/* Navigation */
 nav {
   display: flex;
   gap: 15px;
@@ -81,7 +79,7 @@ nav {
   gap: 8px;
   padding: 10px 15px;
   background-color: transparent;
-  color: #2c3e50; /* Dunkle Schrift */
+  color: #2c3e50;
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -91,7 +89,7 @@ nav {
 }
 
 .nav-btn i {
-  color: #ff9800; /* Orange Symbole */
+  color: #ff9800;
   font-size: 18px;
 }
 
@@ -145,6 +143,9 @@ nav {
   cursor: pointer;
   font-size: 18px;
   transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .action-btn:hover {
@@ -259,6 +260,7 @@ nav {
   gap: 10px;
   margin-bottom: 20px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .form-group input,
@@ -274,38 +276,149 @@ nav {
   min-width: 200px;
 }
 
-/* Buttons */
-.primary-btn {
-  padding: 12px 20px;
-  background-color: #004a99;
-  color: white;
+/* ============================================
+   VERSCHÖNERTE BUTTONS
+   ============================================ */
+
+/* Basis-Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px; /* Kleiner */
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
-  font-size: 16px;
-  transition: background 0.3s;
+  font-size: 12px; /* Kleiner */
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.primary-btn:hover {
-  background-color: #003366;
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
 
-.secondary-btn {
-  padding: 12px 20px;
-  background-color: #6c757d;
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Ausleihen-Button */
+.btn-ausleihen {
+  background: linear-gradient(135deg, #3498db, #2980b9);
   color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
+}
+
+.btn-ausleihen:hover {
+  background: linear-gradient(135deg, #2980b9, #1f6f9f);
+}
+
+/* Zurückgeben-Button */
+.btn-zurueckgeben {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: white;
+}
+
+.btn-zurueckgeben:hover {
+  background: linear-gradient(135deg, #218838, #1e7e34);
+}
+
+/* Bearbeiten-Button */
+.btn-bearbeiten {
+  background: linear-gradient(135deg, #ffc107, #e0a800);
+  color: #333;
+}
+
+.btn-bearbeiten:hover {
+  background: linear-gradient(135deg, #e0a800, #c69500);
+}
+
+/* Löschen-Button */
+.btn-loeschen {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: white;
+}
+
+.btn-loeschen:hover {
+  background: linear-gradient(135deg, #c0392b, #a93226);
+}
+
+/* Speichern-Button */
+.btn-speichern {
+  background: linear-gradient(135deg, #004a99, #003366);
+  color: white;
+}
+
+.btn-speichern:hover {
+  background: linear-gradient(135deg, #003366, #002244);
+}
+
+/* Abbrechen-Button */
+.btn-abbrechen {
+  background: linear-gradient(135deg, #6c757d, #5a6268);
+  color: white;
+}
+
+.btn-abbrechen:hover {
+  background: linear-gradient(135deg, #5a6268, #4e555b);
+}
+
+/* Bestätigen-Button */
+.btn-bestaetigen {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: white;
+}
+
+.btn-bestaetigen:hover {
+  background: linear-gradient(135deg, #218838, #1e7e34);
+}
+
+/* ============================================
+   FORMULAR-STYLING
+   ============================================ */
+.edit-form {
+  background: linear-gradient(135deg, #fff8e1, #fff3cd);
+  border: 2px solid #ffc107;
+  border-radius: 12px;
+  padding: 25px;
+  margin-top: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.edit-form h3 {
+  color: #856404;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.edit-form .form-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.edit-form input,
+.edit-form select {
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
   font-size: 16px;
-  transition: background 0.3s;
+  min-width: 150px;
+  transition: border-color 0.3s;
 }
 
-.secondary-btn:hover {
-  background-color: #5a6268;
+.edit-form input:focus,
+.edit-form select:focus {
+  border-color: #ffc107;
+  outline: none;
 }
 
-/* Listen */
+/* ============================================
+   LISTEN-STYLING
+   ============================================ */
 .list {
   list-style: none;
   margin-top: 10px;
@@ -315,58 +428,52 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
+  padding: 15px;
   background-color: #f9f9f9;
   border: 1px solid #ddd;
-  border-radius: 4px;
-  margin-bottom: 6px;
+  border-radius: 8px;
+  margin-bottom: 8px;
   font-size: 15px;
+  transition: all 0.3s;
 }
 
-.list li button {
-  background-color: #e74c3c;
-  color: white;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 3px;
-  cursor: pointer;
-  font-size: 12px;
+.list li:hover {
+  background-color: #f0f2f5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.edit-btn {
-  background-color: #28a745 !important;
-  margin-right: 5px;
+.list li .btn-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.edit-btn:hover {
-  background-color: #218838 !important;
-}
-
-/* Ergebnisse */
+/* ============================================
+   ERGEBNISSE (SUCHE)
+   ============================================ */
 .results-list {
   margin-top: 20px;
 }
 
-.results-list .result-item {
+.result-item {
   padding: 15px;
   background-color: #f0f7ff;
   border: 1px solid #c0d8f0;
-  border-radius: 4px;
-  margin-bottom: 10px;
-}
-
-/* Bearbeiten-Formular */
-.edit-form {
-  background-color: #fff3cd;
-  border: 2px solid #ffc107;
   border-radius: 8px;
-  padding: 20px;
-  margin-top: 20px;
+  margin-bottom: 10px;
+  transition: all 0.3s;
 }
 
-.edit-form h3 {
-  color: #856404;
-  margin-bottom: 15px;
+.result-item:hover {
+  background-color: #e8f0fe;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.result-item .btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
 }
 
 /* Kürzel-Ausgabe */

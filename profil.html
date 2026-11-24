@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mein Profil</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body id="profilPage">
+  <div class="top-bar">
+    <span id="userDisplay" class="user-display"></span>
+  </div>
+
+  <header>
+    <div class="header-container">
+      <div class="logo-container">
+        <a href="index.html">
+          <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
+        </a>
+      </div>
+      <nav>
+        <button onclick="window.location.href='suche.html'" class="nav-btn">
+          <i class="fa-solid fa-magnifying-glass"></i> Suche
+        </button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">
+          <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
+        </button>
+        <button onclick="window.location.href='profil.html'" class="nav-btn active">
+          <i class="fa-solid fa-user"></i> Profil
+        </button>
+        <button id="adminBtn" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+        <button onclick="logout()" class="nav-btn">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section">
+      <h2>Mein Profil</h2>
+      <p id="profilInfo"></p>
+    </div>
+
+    <div class="section">
+      <h2>Meine ausgeliehenen Artikel</h2>
+      <ul id="meineArtikelList" class="list"></ul>
+    </div>
+
+    <!-- Rückgabe-Formular (versteckt) -->
+    <div id="rueckgabeForm" class="edit-form" style="display: none;">
+      <h3>Artikel zurückgeben</h3>
+      <div class="form-group">
+        <input type="hidden" id="rueckgabeArtikelId" />
+        <input type="number" id="rueckgabeMenge" placeholder="Menge" min="1" value="1" />
+        <select id="rueckgabeLagerortSelect"></select>
+        <button id="confirmRueckgabeBtn" class="btn btn-bestaetigen">
+          <i class="fa-solid fa-check"></i> Zurückgeben
+        </button>
+        <button id="cancelRueckgabeBtn" class="btn btn-abbrechen">
+          <i class="fa-solid fa-xmark"></i> Abbrechen
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

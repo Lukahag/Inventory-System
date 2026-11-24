@@ -26,6 +26,9 @@
         <button onclick="window.location.href='verwaltung.html'" class="nav-btn active">
           <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
         </button>
+        <button onclick="window.location.href='profil.html'" class="nav-btn">
+          <i class="fa-solid fa-user"></i> Profil
+        </button>
         <button id="adminBtn" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
           <i class="fa-solid fa-user-shield"></i> Admin
         </button>
@@ -43,7 +46,7 @@
         <input type="text" id="raumInput" placeholder="Raum" />
         <input type="text" id="schrankInput" placeholder="Schrank" />
         <input type="text" id="fachInput" placeholder="Fach" />
-        <button id="addLagerortBtn" class="primary-btn">
+        <button id="addLagerortBtn" class="btn btn-speichern">
           <i class="fa-solid fa-plus"></i> Lagerort hinzufügen
         </button>
       </div>
@@ -56,13 +59,14 @@
         <select id="lagerortSelect"></select>
         <input type="text" id="artikelName" placeholder="Artikelname" />
         <input type="number" id="artikelMenge" placeholder="Menge" min="1" value="1" />
-        <button id="addArtikelBtn" class="primary-btn">
+        <button id="addArtikelBtn" class="btn btn-speichern">
           <i class="fa-solid fa-plus"></i> Hinzufügen
         </button>
       </div>
       <ul id="artikelList" class="list"></ul>
     </div>
 
+    <!-- Bearbeiten-Formular (versteckt) -->
     <div id="editForm" class="edit-form" style="display: none;">
       <h3>Artikel bearbeiten</h3>
       <div class="form-group">
@@ -70,10 +74,41 @@
         <input type="text" id="editArtikelName" placeholder="Artikelname" />
         <input type="number" id="editArtikelMenge" placeholder="Menge" min="1" value="1" />
         <select id="editLagerortSelect"></select>
-        <button id="saveEditBtn" class="primary-btn">
+        <button id="saveEditBtn" class="btn btn-speichern">
           <i class="fa-solid fa-floppy-disk"></i> Speichern
         </button>
-        <button id="cancelEditBtn" class="secondary-btn">
+        <button id="cancelEditBtn" class="btn btn-abbrechen">
+          <i class="fa-solid fa-xmark"></i> Abbrechen
+        </button>
+      </div>
+    </div>
+
+    <!-- Ausleih-Formular (versteckt) -->
+    <div id="ausleiheForm" class="edit-form" style="display: none;">
+      <h3>Artikel ausleihen</h3>
+      <div class="form-group">
+        <input type="hidden" id="ausleiheArtikelId" />
+        <input type="number" id="ausleiheMenge" placeholder="Menge" min="1" value="1" />
+        <button id="confirmAusleiheBtn" class="btn btn-bestaetigen">
+          <i class="fa-solid fa-check"></i> Ausleihen
+        </button>
+        <button id="cancelAusleiheBtn" class="btn btn-abbrechen">
+          <i class="fa-solid fa-xmark"></i> Abbrechen
+        </button>
+      </div>
+    </div>
+
+    <!-- Rückgabe-Formular (versteckt) -->
+    <div id="rueckgabeForm" class="edit-form" style="display: none;">
+      <h3>Artikel zurückgeben</h3>
+      <div class="form-group">
+        <input type="hidden" id="rueckgabeArtikelId" />
+        <input type="number" id="rueckgabeMenge" placeholder="Menge" min="1" value="1" />
+        <select id="rueckgabeLagerortSelect"></select>
+        <button id="confirmRueckgabeBtn" class="btn btn-bestaetigen">
+          <i class="fa-solid fa-check"></i> Zurückgeben
+        </button>
+        <button id="cancelRueckgabeBtn" class="btn btn-abbrechen">
           <i class="fa-solid fa-xmark"></i> Abbrechen
         </button>
       </div>

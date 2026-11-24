@@ -25,13 +25,11 @@ document.addEventListener('DOMContentLoaded', updateUserDisplay);
 function checkAdminAccess() {
   const currentUser = JSON.parse(localStorage.getItem('user'));
   
-  // Wenn nicht eingeloggt → zur Login-Seite
   if (!currentUser) {
     window.location.href = 'login.html';
     return;
   }
   
-  // Wenn kein Admin → zur Startseite
   if (!currentUser.ist_admin) {
     window.location.href = 'index.html';
     return;
@@ -45,7 +43,6 @@ function checkLoginStatus() {
   const currentUser = JSON.parse(localStorage.getItem('user'));
   
   if (currentUser) {
-    // Angemeldet – Login-Button verstecken
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const welcomeLoginBtn = document.getElementById('welcomeLoginBtn');
@@ -60,7 +57,6 @@ function checkLoginStatus() {
     if (welcomeVerwaltungBtn) welcomeVerwaltungBtn.style.display = 'block';
     if (welcomeText) welcomeText.textContent = `Willkommen, ${currentUser.vorname} ${currentUser.nachname}!`;
     
-    // Admin-Button nur für Admins anzeigen
     const adminBtn = document.getElementById('adminBtn');
     if (adminBtn && currentUser.ist_admin) {
       adminBtn.style.display = 'block';
@@ -93,10 +89,8 @@ async function login() {
       return;
     }
     
-    // Login erfolgreich
     localStorage.setItem('user', JSON.stringify(data));
     
-    // Wenn Passwort geändert werden muss
     if (data.muss_passwort_aendern) {
       window.location.href = 'passwort-aendern.html';
     } else if (data.ist_admin) {
@@ -156,11 +150,9 @@ async function passwortAendern() {
     
     showMessage('Passwort erfolgreich geändert!', 'success');
     
-    // Benutzer aktualisieren
     currentUser.muss_passwort_aendern = false;
     localStorage.setItem('user', JSON.stringify(currentUser));
     
-    // Weiterleitung
     if (currentUser.ist_admin) {
       window.location.href = 'admin.html';
     } else {
@@ -235,6 +227,37 @@ async function loadBenutzer() {
   }
 }
 
+// Admin: Ausgeliehene Artikel laden
+async function loadAusgelieheneArtikel() {
+  const ausgelieheneListe = document.getElementById('ausgelieheneListe');
+  
+  if (!ausgelieheneListe) return;
+  
+  try {
+    const res = await fetch(`${API_URL}/api/artikel/alle-ausgeliehen`);
+    const data = await res.json();
+    
+    ausgelieheneListe.innerHTML = '';
+    if (data.length === 0) {
+      ausgelieheneListe.innerHTML = '<li>Keine Artikel ausgeliehen.</li>';
+      return;
+    }
+    
+    data.forEach(item => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>
+          <strong>${item.name}</strong> - ${item.menge} Stück<br>
+          Ausgeliehen von: <strong>${item.ausgeliehen_von}</strong>
+        </span>
+      `;
+      ausgelieheneListe.appendChild(li);
+    });
+  } catch (err) {
+    console.error('Fehler beim Laden der ausgeliehenen Artikel:', err);
+  }
+}
+
 // ============================================
 // SUCHFUNKTION
 // ============================================
@@ -259,12 +282,40 @@ async function searchArtikel() {
       return;
     }
     
-    searchResults.innerHTML = data.map(item => `
-      <div class="result-item">
-        <strong>${item.name}</strong> - ${item.menge} Stück<br>
-        Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach}
-      </div>
-    `).join('');
+    searchResults.innerHTML = data.map(item => {
+      let lagerHtml = '';
+      if (item.ausgeliehen_von) {
+        // Wenn noch Artikel auf dem Lagerplatz sind, zeige den Lagerplatz weiterhin an
+        if (item.lagerorte) {
+          lagerHtml = `Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach} (teilweise ausgeliehen)`;
+        } else {
+          lagerHtml = '<span style="color: #e74c3c;"><strong>Kein Lagerplatz (komplett ausgeliehen)</strong></span>';
+        }
+      } else {
+        lagerHtml = `Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach}`;
+      }
+      
+      return `
+        <div class="result-item">
+          <strong>${item.name}</strong> - ${item.menge} Stück<br>
+          ${lagerHtml}<br>
+          ${item.ausgeliehen_von ? `<span style="color: #e74c3c;"><strong>In Benutzung von:</strong> ${item.ausgeliehen_von}</span>` : '<span style="color: #28a745;"><strong>Verfügbar</strong></span>'}<br>
+          <div class="btn-group">
+            <button class="btn btn-bearbeiten" onclick="editArtikel(${item.id})">
+              <i class="fa-solid fa-pen"></i> Bearbeiten
+            </button>
+            ${item.ausgeliehen_von ? 
+              `<button class="btn btn-zurueckgeben" onclick="zurueckgeben(${item.id})">
+                <i class="fa-solid fa-arrow-left"></i> Zurückgeben
+              </button>` : 
+              `<button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
+                <i class="fa-solid fa-arrow-right"></i> Ausleihen
+              </button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
   } catch (err) {
     searchResults.innerHTML = `<p>Fehler: ${err.message}</p>`;
   }
@@ -277,6 +328,7 @@ async function loadLagerorte() {
   const lagerorteList = document.getElementById('lagerorteList');
   const lagerortSelect = document.getElementById('lagerortSelect');
   const editLagerortSelect = document.getElementById('editLagerortSelect');
+  const rueckgabeLagerortSelect = document.getElementById('rueckgabeLagerortSelect');
   
   if (!lagerorteList || !lagerortSelect) return;
   
@@ -308,6 +360,16 @@ async function loadLagerorte() {
         editLagerortSelect.appendChild(option);
       });
     }
+    
+    if (rueckgabeLagerortSelect) {
+      rueckgabeLagerortSelect.innerHTML = '<option value="">Wähle Lagerplatz</option>';
+      data.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = `Raum ${item.raum}, Schrank ${item.schrank}, Fach ${item.fach}`;
+        rueckgabeLagerortSelect.appendChild(option);
+      });
+    }
   } catch (err) {
     console.error('Fehler beim Laden der Lagerorte:', err);
   }
@@ -325,19 +387,266 @@ async function loadArtikel() {
     artikelList.innerHTML = '';
     data.forEach(item => {
       const li = document.createElement('li');
+      
+      let statusHtml = '';
+      let lagerHtml = '';
+      
+      if (item.ausgeliehen_von) {
+        statusHtml = `<span style="color: #e74c3c;"><strong>In Benutzung von:</strong> ${item.ausgeliehen_von}</span>`;
+        // Wenn noch Artikel auf dem Lagerplatz sind, zeige den Lagerplatz weiterhin an
+        if (item.lagerorte) {
+          lagerHtml = `Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach} (teilweise ausgeliehen)`;
+        } else {
+          lagerHtml = '<span style="color: #e74c3c;"><strong>Kein Lagerplatz (komplett ausgeliehen)</strong></span>';
+        }
+      } else {
+        statusHtml = `<span style="color: #28a745;"><strong>Verfügbar</strong></span>`;
+        lagerHtml = `Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach}`;
+      }
+      
       li.innerHTML = `
-        <span><strong>${item.name}</strong> - ${item.menge} Stück<br>
-        Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach}
+        <span>
+          <strong>${item.name}</strong> - ${item.menge} Stück<br>
+          ${lagerHtml}<br>
+          Eingelagert von: ${item.eingelagert_von || 'Unbekannt'}<br>
+          ${statusHtml}
         </span>
-        <div>
-          <button class="edit-btn" onclick="editArtikel(${item.id})">Bearbeiten</button>
-          <button onclick="deleteArtikel(${item.id})">Löschen</button>
+        <div class="btn-group">
+          <button class="btn btn-bearbeiten" onclick="editArtikel(${item.id})">
+            <i class="fa-solid fa-pen"></i> Bearbeiten
+          </button>
+          <button class="btn btn-loeschen" onclick="deleteArtikel(${item.id})">
+            <i class="fa-solid fa-trash"></i> Löschen
+          </button>
+          ${item.ausgeliehen_von ? 
+            `<button class="btn btn-zurueckgeben" onclick="zurueckgeben(${item.id})">
+              <i class="fa-solid fa-arrow-left"></i> Zurückgeben
+            </button>` : 
+            `<button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
+              <i class="fa-solid fa-arrow-right"></i> Ausleihen
+            </button>`
+          }
         </div>
       `;
       artikelList.appendChild(li);
     });
   } catch (err) {
     console.error('Fehler beim Laden der Artikel:', err);
+  }
+}
+
+// ============================================
+// EIN-/AUSLAGERUNG (MIT MENGE)
+// ============================================
+
+// Ausleih-Formular öffnen
+async function ausleihen(id) {
+  const ausleiheForm = document.getElementById('ausleiheForm');
+  const ausleiheArtikelId = document.getElementById('ausleiheArtikelId');
+  const ausleiheMenge = document.getElementById('ausleiheMenge');
+  
+  if (!ausleiheForm || !ausleiheArtikelId || !ausleiheMenge) return;
+  
+  // Artikel-ID setzen
+  ausleiheArtikelId.value = id;
+  ausleiheMenge.value = 1;
+  
+  // Formular anzeigen
+  ausleiheForm.style.display = 'block';
+  ausleiheForm.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Ausleihe bestätigen
+async function confirmAusleihe() {
+  const ausleiheArtikelId = document.getElementById('ausleiheArtikelId');
+  const ausleiheMenge = document.getElementById('ausleiheMenge');
+  
+  const id = parseInt(ausleiheArtikelId.value);
+  const menge = parseInt(ausleiheMenge.value) || 1;
+  
+  if (menge < 1) {
+    showMessage('Bitte eine gültige Menge eingeben', 'error');
+    return;
+  }
+  
+  const currentUser = JSON.parse(localStorage.getItem('user'));
+  if (!currentUser) {
+    showMessage('Bitte einloggen', 'error');
+    return;
+  }
+  
+  const benutzer_name = `${currentUser.vorname} ${currentUser.nachname}`;
+  
+  try {
+    const res = await fetch(`${API_URL}/api/artikel/${id}/ausleihen`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ benutzer_name, menge })
+    });
+    
+    if (!res.ok) {
+      const data = await res.json();
+      showMessage('Fehler: ' + data.error, 'error');
+      return;
+    }
+    
+    showMessage('Artikel ausgeliehen!', 'success');
+    cancelAusleihe();
+    loadArtikel();
+    searchArtikel();
+  } catch (err) {
+    showMessage('Fehler: ' + err.message, 'error');
+  }
+}
+
+// Ausleihe abbrechen
+function cancelAusleihe() {
+  const ausleiheForm = document.getElementById('ausleiheForm');
+  if (ausleiheForm) {
+    ausleiheForm.style.display = 'none';
+  }
+}
+
+// Rückgabe-Formular öffnen
+async function zurueckgeben(id) {
+  const rueckgabeForm = document.getElementById('rueckgabeForm');
+  const rueckgabeArtikelId = document.getElementById('rueckgabeArtikelId');
+  const rueckgabeMenge = document.getElementById('rueckgabeMenge');
+  const rueckgabeLagerortSelect = document.getElementById('rueckgabeLagerortSelect');
+  
+  if (!rueckgabeForm || !rueckgabeArtikelId || !rueckgabeMenge || !rueckgabeLagerortSelect) return;
+  
+  // Artikel-ID setzen
+  rueckgabeArtikelId.value = id;
+  rueckgabeMenge.value = 1;
+  
+  // Lagerorte laden
+  try {
+    const res = await fetch(`${API_URL}/api/lagerorte`);
+    const lagerorte = await res.json();
+    
+    rueckgabeLagerortSelect.innerHTML = '<option value="">Wähle Lagerplatz</option>';
+    lagerorte.forEach(lagerort => {
+      const option = document.createElement('option');
+      option.value = lagerort.id;
+      option.textContent = `Raum ${lagerort.raum}, Schrank ${lagerort.schrank}, Fach ${lagerort.fach}`;
+      rueckgabeLagerortSelect.appendChild(option);
+    });
+  } catch (err) {
+    showMessage('Fehler beim Laden der Lagerorte: ' + err.message, 'error');
+    return;
+  }
+  
+  // Formular anzeigen
+  rueckgabeForm.style.display = 'block';
+  rueckgabeForm.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Rückgabe bestätigen
+async function confirmRueckgabe() {
+  const rueckgabeArtikelId = document.getElementById('rueckgabeArtikelId');
+  const rueckgabeMenge = document.getElementById('rueckgabeMenge');
+  const rueckgabeLagerortSelect = document.getElementById('rueckgabeLagerortSelect');
+  
+  const id = parseInt(rueckgabeArtikelId.value);
+  const menge = parseInt(rueckgabeMenge.value) || 1;
+  const lagerort_id = parseInt(rueckgabeLagerortSelect.value);
+  
+  if (!lagerort_id) {
+    showMessage('Bitte einen Lagerplatz wählen', 'error');
+    return;
+  }
+  
+  if (menge < 1) {
+    showMessage('Bitte eine gültige Menge eingeben', 'error');
+    return;
+  }
+  
+  const currentUser = JSON.parse(localStorage.getItem('user'));
+  if (!currentUser) {
+    showMessage('Bitte einloggen', 'error');
+    return;
+  }
+  
+  const benutzer_name = `${currentUser.vorname} ${currentUser.nachname}`;
+  
+  try {
+    const res = await fetch(`${API_URL}/api/artikel/${id}/zurueckgeben`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ benutzer_name, lagerort_id, menge })
+    });
+    
+    if (!res.ok) {
+      const data = await res.json();
+      showMessage('Fehler: ' + data.error, 'error');
+      return;
+    }
+    
+    showMessage('Artikel zurückgegeben!', 'success');
+    cancelRueckgabe();
+    
+    // Alle Seiten aktualisieren
+    loadArtikel();
+    loadProfil();
+    searchArtikel();
+  } catch (err) {
+    showMessage('Fehler: ' + err.message, 'error');
+  }
+}
+
+// Rückgabe abbrechen
+function cancelRueckgabe() {
+  const rueckgabeForm = document.getElementById('rueckgabeForm');
+  if (rueckgabeForm) {
+    rueckgabeForm.style.display = 'none';
+  }
+}
+
+// ============================================
+// PROFIL
+// ============================================
+async function loadProfil() {
+  const currentUser = JSON.parse(localStorage.getItem('user'));
+  if (!currentUser) {
+    window.location.href = 'login.html';
+    return;
+  }
+  
+  const profilInfo = document.getElementById('profilInfo');
+  const meineArtikelList = document.getElementById('meineArtikelList');
+  
+  if (profilInfo) {
+    profilInfo.textContent = `Angemeldet als: ${currentUser.vorname} ${currentUser.nachname} (Kürzel: ${currentUser.kuerzel})`;
+  }
+  
+  if (meineArtikelList) {
+    try {
+      const name = `${currentUser.vorname} ${currentUser.nachname}`;
+      const res = await fetch(`${API_URL}/api/artikel/ausgeliehen?name=${encodeURIComponent(name)}`);
+      const data = await res.json();
+      
+      meineArtikelList.innerHTML = '';
+      if (data.length === 0) {
+        meineArtikelList.innerHTML = '<li>Keine Artikel ausgeliehen.</li>';
+        return;
+      }
+      
+      data.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>${item.name}</strong> - ${item.menge} Stück<br>
+          Kein Lagerplatz (ausgeliehen)
+          </span>
+          <button class="btn btn-zurueckgeben" onclick="zurueckgeben(${item.id})">
+            <i class="fa-solid fa-arrow-left"></i> Zurückgeben
+          </button>
+        `;
+        meineArtikelList.appendChild(li);
+      });
+    } catch (err) {
+      console.error('Fehler beim Laden der ausgeliehenen Artikel:', err);
+    }
   }
 }
 
@@ -350,6 +659,8 @@ async function editArtikel(id) {
   const editArtikelName = document.getElementById('editArtikelName');
   const editArtikelMenge = document.getElementById('editArtikelMenge');
   const editLagerortSelect = document.getElementById('editLagerortSelect');
+  
+  if (!editForm || !editArtikelId || !editArtikelName || !editArtikelMenge || !editLagerortSelect) return;
   
   try {
     const res = await fetch(`${API_URL}/api/artikel`);
@@ -404,7 +715,10 @@ async function saveEdit() {
     
     showMessage('Artikel aktualisiert!', 'success');
     cancelEdit();
+    
+    // Alle Seiten aktualisieren
     loadArtikel();
+    searchArtikel();
   } catch (err) {
     showMessage('Fehler: ' + err.message, 'error');
   }
@@ -412,7 +726,9 @@ async function saveEdit() {
 
 function cancelEdit() {
   const editForm = document.getElementById('editForm');
-  editForm.style.display = 'none';
+  if (editForm) {
+    editForm.style.display = 'none';
+  }
 }
 
 async function deleteArtikel(id) {
@@ -458,6 +774,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const adminPage = document.getElementById('adminPage');
   if (adminPage) {
     checkAdminAccess();
+    loadAusgelieheneArtikel();
+  }
+  
+  // Profil-Seite
+  const profilPage = document.getElementById('profilPage');
+  if (profilPage) {
+    loadProfil();
   }
   
   // Startseite: Login-Status prüfen
@@ -521,6 +844,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const addArtikelBtn = document.getElementById('addArtikelBtn');
   const saveEditBtn = document.getElementById('saveEditBtn');
   const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const confirmAusleiheBtn = document.getElementById('confirmAusleiheBtn');
+  const cancelAusleiheBtn = document.getElementById('cancelAusleiheBtn');
+  const confirmRueckgabeBtn = document.getElementById('confirmRueckgabeBtn');
+  const cancelRueckgabeBtn = document.getElementById('cancelRueckgabeBtn');
   
   if (addLagerortBtn) {
     addLagerortBtn.addEventListener('click', async () => {
@@ -543,9 +870,10 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ raum, schrank, fach })
         });
-        const data = await res.json();
         
+        // ✅ NICHT res.json() aufrufen, wenn 204
         if (!res.ok) {
+          const data = await res.json();
           showMessage('Fehler: ' + data.error, 'error');
           return;
         }
@@ -560,7 +888,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-  
+
+  // ✅ HIER kommt die addArtikel-Funktion hin:
   if (addArtikelBtn) {
     addArtikelBtn.addEventListener('click', async () => {
       const artikelName = document.getElementById('artikelName');
@@ -582,9 +911,10 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, menge, lagerort_id })
         });
-        const data = await res.json();
         
+        // ✅ NICHT res.json() aufrufen, wenn 204
         if (!res.ok) {
+          const data = await res.json();
           showMessage('Fehler: ' + data.error, 'error');
           return;
         }
@@ -605,6 +935,22 @@ document.addEventListener('DOMContentLoaded', () => {
   
   if (cancelEditBtn) {
     cancelEditBtn.addEventListener('click', cancelEdit);
+  }
+  
+  if (confirmAusleiheBtn) {
+    confirmAusleiheBtn.addEventListener('click', confirmAusleihe);
+  }
+  
+  if (cancelAusleiheBtn) {
+    cancelAusleiheBtn.addEventListener('click', cancelAusleihe);
+  }
+  
+  if (confirmRueckgabeBtn) {
+    confirmRueckgabeBtn.addEventListener('click', confirmRueckgabe);
+  }
+  
+  if (cancelRueckgabeBtn) {
+    cancelRueckgabeBtn.addEventListener('click', cancelRueckgabe);
   }
   
   // Admin-Seite

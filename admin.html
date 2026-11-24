@@ -26,6 +26,9 @@
         <button onclick="window.location.href='verwaltung.html'" class="nav-btn">
           <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
         </button>
+        <button onclick="window.location.href='profil.html'" class="nav-btn">
+          <i class="fa-solid fa-user"></i> Profil
+        </button>
         <button onclick="window.location.href='admin.html'" class="nav-btn active">
           <i class="fa-solid fa-user-shield"></i> Admin
         </button>
@@ -43,7 +46,7 @@
         <input type="text" id="vornameInput" placeholder="Vorname" />
         <input type="text" id="nachnameInput" placeholder="Nachname" />
         <input type="password" id="initialPasswortInput" placeholder="Initialpasswort" value="ops2027" />
-        <button id="createUserBtn" class="primary-btn">
+        <button id="createUserBtn" class="btn btn-speichern">
           <i class="fa-solid fa-user-plus"></i> Benutzer erstellen
         </button>
       </div>
@@ -53,6 +56,11 @@
     <div class="section">
       <h2>Alle Benutzer</h2>
       <ul id="benutzerList" class="list"></ul>
+    </div>
+
+    <div class="section">
+      <h2>Aktuell ausgeliehene Artikel</h2>
+      <ul id="ausgelieheneListe" class="list"></ul>
     </div>
   </main>
 
