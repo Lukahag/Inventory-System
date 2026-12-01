@@ -17,6 +17,26 @@
           <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
         </a>
       </div>
+      <div class="header-title">
+        <span>Labore der Optoelektronik und Photonische Systeme</span>
+      </div>
+      <nav>
+        <button onclick="window.location.href='suche.html'" class="nav-btn">
+          <i class="fa-solid fa-magnifying-glass"></i> Suche
+        </button>
+        <button onclick="window.location.href='verwaltung.html'" class="nav-btn">
+          <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
+        </button>
+        <button onclick="window.location.href='profil.html'" class="nav-btn">
+          <i class="fa-solid fa-user"></i> Profil
+        </button>
+        <button id="adminBtn" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+        <button onclick="logout()" class="nav-btn">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -25,20 +45,29 @@
       <h2>Passwort ändern</h2>
       <p>Bitte ändere dein Passwort:</p>
       
-      <form id="passwortForm">
-        <div class="form-group">
+      <form id="passwortForm" onsubmit="event.preventDefault(); passwortAendern();">
+        <div class="password-wrapper">
           <input type="password" id="altesPasswort" placeholder="Altes Passwort" required />
+          <button type="button" class="password-toggle" onclick="togglePassword('altesPasswort', this)">
+            <i class="fa-solid fa-eye"></i>
+          </button>
         </div>
         
-        <div class="form-group">
+        <div class="password-wrapper">
           <input type="password" id="neuesPasswort" placeholder="Neues Passwort (min. 6 Zeichen)" required />
+          <button type="button" class="password-toggle" onclick="togglePassword('neuesPasswort', this)">
+            <i class="fa-solid fa-eye"></i>
+          </button>
         </div>
         
-        <div class="form-group">
+        <div class="password-wrapper">
           <input type="password" id="neuesPasswort2" placeholder="Neues Passwort wiederholen" required />
+          <button type="button" class="password-toggle" onclick="togglePassword('neuesPasswort2', this)">
+            <i class="fa-solid fa-eye"></i>
+          </button>
         </div>
         
-        <button type="submit" class="primary-btn">
+        <button type="submit" class="btn btn-speichern">
           <i class="fa-solid fa-key"></i> Passwort ändern
         </button>
       </form>

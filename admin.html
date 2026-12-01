@@ -19,6 +19,9 @@
           <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
         </a>
       </div>
+      <div class="header-title">
+        <span>Labore der Optoelektronik und Photonische Systeme</span>
+      </div>
       <nav>
         <button onclick="window.location.href='suche.html'" class="nav-btn">
           <i class="fa-solid fa-magnifying-glass"></i> Suche
@@ -61,6 +64,22 @@
     <div class="section">
       <h2>Aktuell ausgeliehene Artikel</h2>
       <ul id="ausgelieheneListe" class="list"></ul>
+    </div>
+
+    <!-- Rückgabe-Formular (versteckt) -->
+    <div id="rueckgabeForm" class="edit-form" style="display: none;">
+      <h3>Artikel zurückgeben</h3>
+      <div class="form-group">
+        <input type="hidden" id="rueckgabeArtikelId" />
+        <input type="number" id="rueckgabeMenge" placeholder="Menge" min="1" value="1" />
+        <select id="rueckgabeLagerortSelect"></select>
+        <button id="confirmRueckgabeBtn" class="btn btn-bestaetigen">
+          <i class="fa-solid fa-check"></i> Zurückgeben
+        </button>
+        <button id="cancelRueckgabeBtn" class="btn btn-abbrechen">
+          <i class="fa-solid fa-xmark"></i> Abbrechen
+        </button>
+      </div>
     </div>
   </main>
 

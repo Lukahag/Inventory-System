@@ -149,7 +149,7 @@ app.post('/api/passwort-aendern', async (req, res) => {
     
     await checkSupabaseResponse(updateResponse);
     
-    res.status(204).send();
+    res.json({ success: true, message: 'Passwort erfolgreich geändert' });
   } catch (err) {
     console.error('Server Fehler:', err);
     res.status(500).json({ error: err.message });
@@ -231,8 +231,15 @@ app.post('/api/benutzer', async (req, res) => {
       })
     });
     
-    await checkSupabaseResponse(response);
-    res.status(204).send();
+    const data = await checkSupabaseResponse(response);
+    
+    // Kürzel explizit in der Antwort zurückgeben
+    res.status(201).json({ 
+      ...data, 
+      kuerzel: kuerzel,
+      vorname: vorname,
+      nachname: nachname
+    });
   } catch (err) {
     console.error('Server Fehler:', err);
     res.status(500).json({ error: err.message });
@@ -303,6 +310,31 @@ app.post('/api/lagerorte', async (req, res) => {
   }
 });
 
+// DELETE /api/lagerorte/:id – Lagerort löschen
+app.delete('/api/lagerorte/:id', async (req, res) => {
+  const { id } = req.params;
+  
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/lagerorte?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Supabase Fehler (${response.status}): ${errorText}`);
+    }
+    
+    res.status(204).send();
+  } catch (err) {
+    console.error('Server Fehler:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ============================================
 // ARTIKEL
 // ============================================
@@ -330,7 +362,7 @@ app.get('/api/artikel', async (req, res) => {
 
 // POST /api/artikel
 app.post('/api/artikel', async (req, res) => {
-  const { name, menge, lagerort_id, eingelagert_von } = req.body;
+  const { name, menge, lagerort_id, eingelagert_von, keywords, kategorie } = req.body;
   if (!name || !menge || !lagerort_id) {
     return res.status(400).json({ error: 'Name, Menge und Lagerort-ID sind erforderlich' });
   }
@@ -342,7 +374,7 @@ app.post('/api/artikel', async (req, res) => {
         'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, menge, lagerort_id, eingelagert_von })
+      body: JSON.stringify({ name, menge, lagerort_id, eingelagert_von, keywords, kategorie: kategorie || 'gebrauch' })
     });
     
     await checkSupabaseResponse(response);
@@ -356,7 +388,7 @@ app.post('/api/artikel', async (req, res) => {
 // PUT /api/artikel/:id
 app.put('/api/artikel/:id', async (req, res) => {
   const { id } = req.params;
-  const { name, menge, lagerort_id } = req.body;
+  const { name, menge, lagerort_id, keywords, kategorie } = req.body;
   
   if (!name || !menge || !lagerort_id) {
     return res.status(400).json({ error: 'Name, Menge und Lagerort-ID sind erforderlich' });
@@ -370,11 +402,11 @@ app.put('/api/artikel/:id', async (req, res) => {
         'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, menge, lagerort_id })
+      body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie: kategorie || 'gebrauch' })
     });
     
-    await checkSupabaseResponse(response);
-    res.status(204).send();
+    const data = await checkSupabaseResponse(response);
+    res.json(data);
   } catch (err) {
     console.error('Server Fehler:', err);
     res.status(500).json({ error: err.message });
@@ -411,7 +443,7 @@ app.get('/api/artikel/search', async (req, res) => {
   const query = req.query.query || '';
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&name=ilike.*${query}*`,
+      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&or=(name.ilike.*${query}*,keywords.ilike.*${query}*)`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -429,22 +461,21 @@ app.get('/api/artikel/search', async (req, res) => {
 });
 
 // ============================================
-// EIN-/AUSLAGERUNG (MIT MENGE)
+// AUSLEIH-SYSTEM (Eigene Tabelle)
 // ============================================
 
-// POST /api/artikel/:id/ausleihen – Artikel ausleihen (mit Menge)
-app.post('/api/artikel/:id/ausleihen', async (req, res) => {
-  const { id } = req.params;
-  const { benutzer_name, menge } = req.body;
+// POST /api/ausleihen – Artikel ausleihen (erstellt neuen Eintrag)
+app.post('/api/ausleihen', async (req, res) => {
+  const { artikel_id, benutzer_name, menge, lagerort_id } = req.body;
   
-  if (!benutzer_name || !menge) {
-    return res.status(400).json({ error: 'Benutzername und Menge sind erforderlich' });
+  if (!artikel_id || !benutzer_name || !menge) {
+    return res.status(400).json({ error: 'Artikel, Benutzer und Menge sind erforderlich' });
   }
   
   try {
-    // Erst den aktuellen Artikel laden
-    const getResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*&id=eq.${id}`,
+    // Artikel laden
+    const artikelResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/artikel?select=*&id=eq.${artikel_id}`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -453,7 +484,7 @@ app.post('/api/artikel/:id/ausleihen', async (req, res) => {
       }
     );
     
-    const artikelData = await checkSupabaseResponse(getResponse);
+    const artikelData = await checkSupabaseResponse(artikelResponse);
     
     if (artikelData.length === 0) {
       return res.status(404).json({ error: 'Artikel nicht gefunden' });
@@ -466,11 +497,27 @@ app.post('/api/artikel/:id/ausleihen', async (req, res) => {
       return res.status(400).json({ error: `Nur ${artikel.menge} Stück verfügbar` });
     }
     
-    const neueMenge = artikel.menge - menge;
-    const lagerort_id = artikel.lagerort_id;
+    // Neuen Ausleih-Eintrag erstellen
+    const ausleiheResponse = await fetch(`${SUPABASE_URL}/rest/v1/ausleihen`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        artikel_id,
+        benutzer_name,
+        menge,
+        lagerort_id: lagerort_id || artikel.lagerort_id
+      })
+    });
     
-    // Artikel ausleihen
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/artikel?id=eq.${id}`, {
+    await checkSupabaseResponse(ausleiheResponse);
+    
+    // Artikel-Menge reduzieren
+    const neueMenge = artikel.menge - menge;
+    const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/artikel?id=eq.${artikel_id}`, {
       method: 'PATCH',
       headers: {
         'apikey': SUPABASE_KEY,
@@ -478,14 +525,12 @@ app.post('/api/artikel/:id/ausleihen', async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ 
-        ausgeliehen_von: benutzer_name,
         menge: neueMenge,
-        // Lagerort nur auf null setzen, wenn komplett ausgeliehen
-        lagerort_id: neueMenge === 0 ? null : lagerort_id
+        lagerort_id: neueMenge === 0 ? null : artikel.lagerort_id
       })
     });
     
-    await checkSupabaseResponse(response);
+    await checkSupabaseResponse(updateResponse);
     res.status(204).send();
   } catch (err) {
     console.error('Server Fehler:', err);
@@ -493,19 +538,19 @@ app.post('/api/artikel/:id/ausleihen', async (req, res) => {
   }
 });
 
-// POST /api/artikel/:id/zurueckgeben – Artikel zurückgeben (mit Menge)
-app.post('/api/artikel/:id/zurueckgeben', async (req, res) => {
+// POST /api/ausleihen/:id/zurueckgeben – Ausleihe zurückgeben
+app.post('/api/ausleihen/:id/zurueckgeben', async (req, res) => {
   const { id } = req.params;
-  const { benutzer_name, lagerort_id, menge } = req.body;
+  const { benutzer_name, lagerort_id, ist_admin } = req.body;
   
-  if (!benutzer_name || !lagerort_id || !menge) {
-    return res.status(400).json({ error: 'Benutzername, Lagerort und Menge sind erforderlich' });
+  if (!benutzer_name || !lagerort_id) {
+    return res.status(400).json({ error: 'Benutzer und Lagerort sind erforderlich' });
   }
   
   try {
-    // Erst den aktuellen Artikel laden
-    const getResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*&id=eq.${id}`,
+    // Ausleihe laden
+    const ausleiheResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/ausleihen?select=*&id=eq.${id}`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -514,16 +559,41 @@ app.post('/api/artikel/:id/zurueckgeben', async (req, res) => {
       }
     );
     
-    const artikelData = await checkSupabaseResponse(getResponse);
+    const ausleiheData = await checkSupabaseResponse(ausleiheResponse);
+    
+    if (ausleiheData.length === 0) {
+      return res.status(404).json({ error: 'Ausleihe nicht gefunden' });
+    }
+    
+    const ausleihe = ausleiheData[0];
+    
+    // Prüfen, ob der Benutzer die Ausleihe zurückgeben darf (oder Admin)
+    if (ausleihe.benutzer_name !== benutzer_name && !ist_admin) {
+      return res.status(403).json({ error: 'Nur der Ausleiher oder Admin kann zurückgeben' });
+    }
+    
+    // Artikel laden
+    const artikelResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/artikel?select=*&id=eq.${ausleihe.artikel_id}`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    const artikelData = await checkSupabaseResponse(artikelResponse);
     
     if (artikelData.length === 0) {
       return res.status(404).json({ error: 'Artikel nicht gefunden' });
     }
     
     const artikel = artikelData[0];
-    const neueMenge = artikel.menge + menge;
+    const neueMenge = artikel.menge + ausleihe.menge;
     
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/artikel?id=eq.${id}`, {
+    // Artikel-Menge erhöhen und Lagerplatz setzen
+    const updateArtikelResponse = await fetch(`${SUPABASE_URL}/rest/v1/artikel?id=eq.${ausleihe.artikel_id}`, {
       method: 'PATCH',
       headers: {
         'apikey': SUPABASE_KEY,
@@ -531,14 +601,28 @@ app.post('/api/artikel/:id/zurueckgeben', async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ 
-        ausgeliehen_von: null,
-        eingelagert_von: benutzer_name,
         menge: neueMenge,
         lagerort_id: lagerort_id
       })
     });
     
-    await checkSupabaseResponse(response);
+    await checkSupabaseResponse(updateArtikelResponse);
+    
+    // Ausleihe als zurückgegeben markieren
+    const updateAusleiheResponse = await fetch(`${SUPABASE_URL}/rest/v1/ausleihen?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ 
+        zurueckgegeben: true,
+        lagerort_id: lagerort_id
+      })
+    });
+    
+    await checkSupabaseResponse(updateAusleiheResponse);
     res.status(204).send();
   } catch (err) {
     console.error('Server Fehler:', err);
@@ -546,13 +630,11 @@ app.post('/api/artikel/:id/zurueckgeben', async (req, res) => {
   }
 });
 
-// GET /api/artikel/ausgeliehen?name=Max Mustermann – Alle ausgeliehenen Artikel eines Benutzers
-app.get('/api/artikel/ausgeliehen', async (req, res) => {
-  const name = req.query.name || '';
-  
+// GET /api/ausleihen/aktiv – Alle aktiven Ausleihen
+app.get('/api/ausleihen/aktiv', async (req, res) => {
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&ausgeliehen_von=eq.${encodeURIComponent(name)}`,
+      `${SUPABASE_URL}/rest/v1/ausleihen?select=*,artikel(name),lagerorte(raum,schrank,fach)&zurueckgegeben=eq.false`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -569,11 +651,13 @@ app.get('/api/artikel/ausgeliehen', async (req, res) => {
   }
 });
 
-// GET /api/artikel/alle-ausgeliehen – Alle ausgeliehenen Artikel (für Admin)
-app.get('/api/artikel/alle-ausgeliehen', async (req, res) => {
+// GET /api/ausleihen/benutzer?name=Max Mustermann – Alle aktiven Ausleihen eines Benutzers
+app.get('/api/ausleihen/benutzer', async (req, res) => {
+  const name = req.query.name || '';
+  
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&ausgeliehen_von=not.is.null`,
+      `${SUPABASE_URL}/rest/v1/ausleihen?select=*,artikel(name),lagerorte(raum,schrank,fach)&benutzer_name=eq.${encodeURIComponent(name)}&zurueckgegeben=eq.false`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -584,6 +668,53 @@ app.get('/api/artikel/alle-ausgeliehen', async (req, res) => {
     
     const data = await checkSupabaseResponse(response);
     res.json(data);
+  } catch (err) {
+    console.error('Server Fehler:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/lagerplatz/suche?raum=3&schrank=1&fach=1 – Artikel auf einem Lagerplatz suchen
+app.get('/api/lagerplatz/suche', async (req, res) => {
+  const { raum, schrank, fach } = req.query;
+  
+  if (!raum || !schrank || !fach) {
+    return res.status(400).json({ error: 'Raum, Schrank und Fach sind erforderlich' });
+  }
+  
+  try {
+    // Erst den Lagerort finden
+    const lagerortResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/lagerorte?select=id&raum=eq.${raum}&schrank=eq.${schrank}&fach=eq.${fach}`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    const lagerortData = await checkSupabaseResponse(lagerortResponse);
+    
+    if (lagerortData.length === 0) {
+      return res.json([]); // Kein Lagerplatz gefunden
+    }
+    
+    const lagerort_id = lagerortData[0].id;
+    
+    // Artikel auf diesem Lagerplatz finden
+    const artikelResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&lagerort_id=eq.${lagerort_id}`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    
+    const artikelData = await checkSupabaseResponse(artikelResponse);
+    res.json(artikelData);
   } catch (err) {
     console.error('Server Fehler:', err);
     res.status(500).json({ error: err.message });

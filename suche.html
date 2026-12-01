@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
+<body id="suchePage">
   <div class="top-bar">
     <span id="userDisplay" class="user-display"></span>
   </div>
@@ -18,6 +18,9 @@
         <a href="index.html">
           <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
         </a>
+      </div>
+      <div class="header-title">
+        <span>Labore der Optoelektronik und Photonische Systeme</span>
       </div>
       <nav>
         <button onclick="window.location.href='suche.html'" class="nav-btn active">
@@ -40,18 +43,43 @@
   </header>
 
   <main class="container">
-    <div class="search-section">
-      <h2>Artikel suchen</h2>
-      <div class="search-group">
-        <div class="search-input-wrapper">
-          <input type="text" id="searchInput" placeholder="Suche nach Artikel..." />
-          <button id="clearSearchBtn" class="clear-btn" title="Eingabe löschen">&times;</button>
+    <!-- Artikel-Suche (Toggle) -->
+    <div class="section">
+      <button class="toggle-btn active" onclick="toggleSection('artikelSucheSection')">
+        <span>Artikel suchen</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <div id="artikelSucheSection" class="toggle-content open">
+        <div class="search-group">
+          <div class="search-input-wrapper">
+            <input type="text" id="searchInput" placeholder="Suche nach Artikel..." />
+            <button id="clearSearchBtn" class="clear-btn" title="Eingabe löschen">&times;</button>
+          </div>
+          <button id="searchBtn" class="btn btn-speichern">
+            <i class="fa-solid fa-magnifying-glass"></i> Suchen
+          </button>
         </div>
-        <button id="searchBtn" class="btn btn-speichern">
-          <i class="fa-solid fa-magnifying-glass"></i> Suchen
-        </button>
+        <div id="searchResults" class="results-list"></div>
       </div>
-      <div id="searchResults" class="results-list"></div>
+    </div>
+
+    <!-- Lagerplatz-Suche (Toggle) -->
+    <div class="section">
+      <button class="toggle-btn" onclick="toggleSection('lagerplatzSucheSection')">
+        <span>Lagerplatz suchen</span>
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <div id="lagerplatzSucheSection" class="toggle-content">
+        <div class="search-group">
+          <div class="search-input-wrapper">
+            <input type="text" id="lagerplatzInput" placeholder="Raum, Schrank, Fach (z.B. 3,1,1)" />
+          </div>
+          <button id="lagerplatzSearchBtn" class="btn btn-speichern">
+            <i class="fa-solid fa-magnifying-glass"></i> Suchen
+          </button>
+        </div>
+        <div id="lagerplatzResults" class="results-list"></div>
+      </div>
     </div>
 
     <!-- Bearbeiten-Formular (versteckt) -->
@@ -60,8 +88,13 @@
       <div class="form-group">
         <input type="hidden" id="editArtikelId" />
         <input type="text" id="editArtikelName" placeholder="Artikelname" />
+        <input type="text" id="editArtikelKeywords" placeholder="Keywords (kommagetrennt)" />
         <input type="number" id="editArtikelMenge" placeholder="Menge" min="1" value="1" />
         <select id="editLagerortSelect"></select>
+        <select id="editArtikelKategorie">
+          <option value="gebrauch">Gebrauchsgut</option>
+          <option value="verbrauch">Verbrauchsgut</option>
+        </select>
         <button id="saveEditBtn" class="btn btn-speichern">
           <i class="fa-solid fa-floppy-disk"></i> Speichern
         </button>
