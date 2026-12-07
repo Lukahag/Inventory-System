@@ -296,10 +296,9 @@ async function searchArtikel() {
   }
   
   try {
-    // 1. Verfügbare Artikel suchen (nur menge > 0)
+    // 1. Verfügbare Artikel suchen
     const resArtikel = await fetch(`${API_URL}/api/artikel/search?query=${encodeURIComponent(query)}`);
     const artikelData = await resArtikel.json();
-    const verfuegbareArtikel = artikelData.filter(item => item.menge > 0);
     
     // 2. Aktive Ausleihen laden
     const resAusleihen = await fetch(`${API_URL}/api/ausleihen/aktiv`);
@@ -313,8 +312,8 @@ async function searchArtikel() {
     // 4. Ergebnisse zusammenbauen
     let html = '';
     
-    // Verfügbare Artikel
-    verfuegbareArtikel.forEach(item => {
+    // Verfügbare Artikel (nur menge > 0)
+    artikelData.filter(item => item.menge > 0).forEach(item => {
       let lagerHtml = '';
       let mengeHtml = '';
       
@@ -334,18 +333,22 @@ async function searchArtikel() {
         lagerHtml = '<span style="color: #e74c3c;"><strong>Kein Lagerplatz zugewiesen</strong></span>';
       }
       
+      // Details per Klick auf den Artikel öffnen
+      const detailsHtml = item.details ? `
+        <div class="details-toggle" onclick="toggleSearchDetails(this)">
+          <i class="fa-solid fa-chevron-down"></i> Details anzeigen
+        </div>
+        <div class="details-content" style="display: none;">
+          ${item.details}
+        </div>
+      ` : '';
+      
+      // Nur Ausleihen-Button (kein Bearbeiten in der Suche)
       let buttonsHtml = '';
       if (item.kategorie === 'verbrauch') {
-        buttonsHtml = `
-          <button class="btn btn-bearbeiten" onclick="editArtikel(${item.id})">
-            <i class="fa-solid fa-pen"></i> Bearbeiten
-          </button>
-        `;
+        buttonsHtml = '';
       } else {
         buttonsHtml = `
-          <button class="btn btn-bearbeiten" onclick="editArtikel(${item.id})">
-            <i class="fa-solid fa-pen"></i> Bearbeiten
-          </button>
           <button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
             <i class="fa-solid fa-arrow-right"></i> Ausleihen
           </button>
@@ -358,6 +361,7 @@ async function searchArtikel() {
           ${kategorieHtml}<br>
           ${lagerHtml}<br>
           <span style="color: #28a745;"><strong>Verfügbar</strong></span><br>
+          ${detailsHtml}
           <div class="btn-group">
             ${buttonsHtml}
           </div>
@@ -395,6 +399,24 @@ async function searchArtikel() {
     
   } catch (err) {
     searchResults.innerHTML = `<p>Fehler: ${err.message}</p>`;
+  }
+}
+
+// Details in der Suche öffnen/schließen
+function toggleSearchDetails(element) {
+  const content = element.nextElementSibling;
+  const icon = element.querySelector('i');
+  
+  if (content.style.display === 'none') {
+    content.style.display = 'block';
+    icon.classList.remove('fa-chevron-down');
+    icon.classList.add('fa-chevron-up');
+    element.innerHTML = '<i class="fa-solid fa-chevron-up"></i> Details ausblenden';
+  } else {
+    content.style.display = 'none';
+    icon.classList.remove('fa-chevron-up');
+    icon.classList.add('fa-chevron-down');
+    element.innerHTML = '<i class="fa-solid fa-chevron-down"></i> Details anzeigen';
   }
 }
 
@@ -441,23 +463,27 @@ async function searchLagerplatz() {
         statusHtml = '<span style="color: #28a745;"><strong>Verfügbar</strong></span>';
       }
       
+      // ✅ KEIN Bearbeiten-Button mehr – nur Ausleihen/Zurückgeben
+      let buttonsHtml = '';
+      if (item.kategorie === 'verbrauch') {
+        buttonsHtml = '';
+      } else {
+        buttonsHtml = item.ausgeliehen_von ? 
+          `<button class="btn btn-zurueckgeben" onclick="zurueckgeben(${item.id})">
+            <i class="fa-solid fa-arrow-left"></i> Zurückgeben
+          </button>` : 
+          `<button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
+            <i class="fa-solid fa-arrow-right"></i> Ausleihen
+          </button>`;
+      }
+      
       return `
         <div class="result-item">
           <strong>${item.name}</strong> - ${item.menge} Stück<br>
           Lager: Raum ${item.lagerorte.raum}, Schrank ${item.lagerorte.schrank}, Fach ${item.lagerorte.fach}<br>
           ${statusHtml}<br>
           <div class="btn-group">
-            <button class="btn btn-bearbeiten" onclick="editArtikel(${item.id})">
-              <i class="fa-solid fa-pen"></i> Bearbeiten
-            </button>
-            ${item.ausgeliehen_von ? 
-              `<button class="btn btn-zurueckgeben" onclick="zurueckgeben(${item.id})">
-                <i class="fa-solid fa-arrow-left"></i> Zurückgeben
-              </button>` : 
-              `<button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
-                <i class="fa-solid fa-arrow-right"></i> Ausleihen
-              </button>`
-            }
+            ${buttonsHtml}
           </div>
         </div>
       `;
@@ -578,6 +604,7 @@ async function loadArtikel() {
       }
       
       const keywordsHtml = item.keywords ? `<br>Keywords: ${item.keywords}` : '';
+      const detailsHtml = item.details ? `<br><span class="details-text" style="display: none;">${item.details}</span>` : '';
       
       let buttonsHtml = '';
       if (item.kategorie === 'verbrauch') {
@@ -588,6 +615,7 @@ async function loadArtikel() {
           <button class="btn btn-loeschen" onclick="deleteArtikel(${item.id})">
             <i class="fa-solid fa-trash"></i> Löschen
           </button>
+          ${item.details ? `<button class="btn btn-details" onclick="toggleDetails(this)"><i class="fa-solid fa-info"></i> Details</button>` : ''}
         `;
       } else {
         buttonsHtml = `
@@ -600,6 +628,7 @@ async function loadArtikel() {
           <button class="btn btn-ausleihen" onclick="ausleihen(${item.id})">
             <i class="fa-solid fa-arrow-right"></i> Ausleihen
           </button>
+          ${item.details ? `<button class="btn btn-details" onclick="toggleDetails(this)"><i class="fa-solid fa-info"></i> Details</button>` : ''}
         `;
       }
       
@@ -611,6 +640,7 @@ async function loadArtikel() {
           Eingelagert von: ${item.eingelagert_von || 'Unbekannt'}<br>
           ${statusHtml}
           ${keywordsHtml}
+          ${detailsHtml}
         </span>
         <div class="btn-group">
           ${buttonsHtml}
@@ -619,7 +649,7 @@ async function loadArtikel() {
       artikelList.appendChild(li);
     });
     
-    // Ausgeliehene Artikel (aus der ausleihen-Tabelle)
+    // Ausgeliehene Artikel
     const resAusleihen = await fetch(`${API_URL}/api/ausleihen/aktiv`);
     const ausleihenData = await resAusleihen.json();
     
@@ -654,39 +684,26 @@ async function loadArtikel() {
 
 // Ausleih-Formular öffnen
 async function ausleihen(id) {
-  // Prüfen, ob bereits ein Formular offen ist
-  const existingForm = document.querySelector('.inline-form');
-  if (existingForm) existingForm.remove();
+  const ausleiheForm = document.getElementById('ausleiheForm');
+  const ausleiheArtikelId = document.getElementById('ausleiheArtikelId');
+  const ausleiheMenge = document.getElementById('ausleiheMenge');
   
-  // Artikel-Element finden
-  const artikelElement = document.querySelector(`[data-artikel-id="${id}"]`);
-  if (!artikelElement) return;
+  if (!ausleiheForm || !ausleiheArtikelId || !ausleiheMenge) return;
   
-  // Formular erstellen
-  const form = document.createElement('div');
-  form.className = 'edit-form inline-form';
-  form.innerHTML = `
-    <h3>Artikel ausleihen</h3>
-    <div class="form-group">
-      <input type="number" id="ausleiheMenge" placeholder="Menge" min="1" value="1" />
-      <button class="btn btn-bestaetigen" onclick="confirmAusleihe(${id})">
-        <i class="fa-solid fa-check"></i> Ausleihen
-      </button>
-      <button class="btn btn-abbrechen" onclick="cancelInlineForm()">
-        <i class="fa-solid fa-xmark"></i> Abbrechen
-      </button>
-    </div>
-  `;
+  ausleiheArtikelId.value = id;
+  ausleiheMenge.value = 1;
   
-  // Formular unter dem Artikel einfügen
-  artikelElement.appendChild(form);
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  ausleiheForm.style.display = 'block';
+  ausleiheForm.scrollIntoView({ behavior: 'smooth' });
 }
 
 // Ausleihe bestätigen
-async function confirmAusleihe(id) {
-  const mengeInput = document.querySelector('.inline-form #ausleiheMenge');
-  const menge = parseInt(mengeInput.value) || 1;
+async function confirmAusleihe() {
+  const ausleiheArtikelId = document.getElementById('ausleiheArtikelId');
+  const ausleiheMenge = document.getElementById('ausleiheMenge');
+  
+  const artikel_id = parseInt(ausleiheArtikelId.value);
+  const menge = parseInt(ausleiheMenge.value) || 1;
   
   if (menge < 1) {
     showMessage('Bitte eine gültige Menge eingeben', 'error');
@@ -705,7 +722,7 @@ async function confirmAusleihe(id) {
     const res = await fetch(`${API_URL}/api/ausleihen`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ artikel_id: id, benutzer_name, menge })
+      body: JSON.stringify({ artikel_id, benutzer_name, menge })
     });
     
     if (!res.ok) {
@@ -715,7 +732,7 @@ async function confirmAusleihe(id) {
     }
     
     showMessage('Artikel ausgeliehen!', 'success');
-    cancelInlineForm();
+    cancelAusleihe();
     loadArtikel();
     searchArtikel();
   } catch (err) {
@@ -820,57 +837,7 @@ async function confirmRueckgabe() {
     loadArtikel();
     loadProfil();
     searchArtikel();
-    loadAusgelieheneArtikel(); // Admin-Liste aktualisieren
-  } catch (err) {
-    showMessage('Fehler: ' + err.message, 'error');
-  }
-}
-
-// Rückgabe bestätigen
-async function confirmRueckgabe() {
-  const rueckgabeArtikelId = document.getElementById('rueckgabeArtikelId');
-  const rueckgabeMenge = document.getElementById('rueckgabeMenge');
-  const rueckgabeLagerortSelect = document.getElementById('rueckgabeLagerortSelect');
-  
-  const id = parseInt(rueckgabeArtikelId.value);
-  const menge = parseInt(rueckgabeMenge.value) || 1;
-  const lagerort_id = parseInt(rueckgabeLagerortSelect.value);
-  
-  if (!lagerort_id) {
-    showMessage('Bitte einen Lagerplatz wählen', 'error');
-    return;
-  }
-  
-  const currentUser = JSON.parse(localStorage.getItem('user'));
-  if (!currentUser) {
-    showMessage('Bitte einloggen', 'error');
-    return;
-  }
-  
-  const benutzer_name = `${currentUser.vorname} ${currentUser.nachname}`;
-  const ist_admin = currentUser.ist_admin || false;
-  
-  try {
-    const res = await fetch(`${API_URL}/api/ausleihen/${id}/zurueckgeben`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ benutzer_name, lagerort_id, ist_admin })
-    });
-    
-    if (!res.ok) {
-      const data = await res.json();
-      showMessage('Fehler: ' + data.error, 'error');
-      return;
-    }
-    
-    showMessage('Artikel zurückgegeben!', 'success');
-    cancelRueckgabe();
-    
-    // Alle Seiten aktualisieren
-    loadArtikel();
-    loadProfil();
-    searchArtikel();
-    loadAusgelieheneArtikel(); // 🔥 Admin-Liste aktualisieren
+    loadAusgelieheneArtikel();
   } catch (err) {
     showMessage('Fehler: ' + err.message, 'error');
   }
@@ -932,7 +899,7 @@ async function loadProfil() {
 }
 
 // ============================================
-// BEARBEITEN-FUNKTIONEN
+// BEARBEITEN-FUNKTIONEN (INLINE UNTER DEM ARTIKEL)
 // ============================================
 async function editArtikel(id) {
   // Prüfen, ob bereits ein Formular offen ist
@@ -973,6 +940,7 @@ async function editArtikel(id) {
         <option value="gebrauch" ${artikel.kategorie === 'gebrauch' ? 'selected' : ''}>Gebrauchsgut</option>
         <option value="verbrauch" ${artikel.kategorie === 'verbrauch' ? 'selected' : ''}>Verbrauchsgut</option>
       </select>
+      <input type="text" id="editArtikelDetails" value="${artikel.details || ''}" placeholder="Details (optional)" />
       <button class="btn btn-speichern" onclick="saveEdit(${id})">
         <i class="fa-solid fa-floppy-disk"></i> Speichern
       </button>
@@ -994,6 +962,7 @@ async function saveEdit(id) {
   const menge = parseInt(form.querySelector('#editArtikelMenge').value) || 1;
   const lagerort_id = parseInt(form.querySelector('#editLagerortSelect').value);
   const kategorie = form.querySelector('#editArtikelKategorie').value;
+  const details = form.querySelector('#editArtikelDetails').value.trim();
   
   if (!name || !lagerort_id) {
     showMessage('Bitte alle Felder ausfüllen', 'error');
@@ -1004,7 +973,7 @@ async function saveEdit(id) {
     const res = await fetch(`${API_URL}/api/artikel/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie })
+      body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie, details })
     });
     
     if (!res.ok) {
@@ -1016,7 +985,6 @@ async function saveEdit(id) {
     showMessage('Artikel aktualisiert!', 'success');
     cancelInlineForm();
     loadArtikel();
-    searchArtikel();
   } catch (err) {
     showMessage('Fehler: ' + err.message, 'error');
   }
@@ -1025,13 +993,6 @@ async function saveEdit(id) {
 function cancelInlineForm() {
   const existingForm = document.querySelector('.inline-form');
   if (existingForm) existingForm.remove();
-}
-
-function cancelEdit() {
-  const editForm = document.getElementById('editForm');
-  if (editForm) {
-    editForm.style.display = 'none';
-  }
 }
 
 // ============================================
@@ -1092,6 +1053,24 @@ function toggleSection(sectionId) {
   } else {
     section.classList.add('open');
     button.classList.add('active');
+  }
+}
+
+// ============================================
+// DETAILS-TOGGLE (VERWALTUNG)
+// ============================================
+function toggleDetails(button) {
+  const li = button.closest('li');
+  const detailsText = li.querySelector('.details-text');
+  
+  if (detailsText) {
+    if (detailsText.style.display === 'none') {
+      detailsText.style.display = 'block';
+      button.innerHTML = '<i class="fa-solid fa-info"></i> Details ausblenden';
+    } else {
+      detailsText.style.display = 'none';
+      button.innerHTML = '<i class="fa-solid fa-info"></i> Details';
+    }
   }
 }
 
@@ -1205,8 +1184,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Verwaltungsseite
   const addLagerortBtn = document.getElementById('addLagerortBtn');
   const addArtikelBtn = document.getElementById('addArtikelBtn');
-  const saveEditBtn = document.getElementById('saveEditBtn');
-  const cancelEditBtn = document.getElementById('cancelEditBtn');
   const confirmAusleiheBtn = document.getElementById('confirmAusleiheBtn');
   const cancelAusleiheBtn = document.getElementById('cancelAusleiheBtn');
   const confirmRueckgabeBtn = document.getElementById('confirmRueckgabeBtn');
@@ -1258,12 +1235,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const artikelMenge = document.getElementById('artikelMenge');
       const lagerortSelect = document.getElementById('lagerortSelect');
       const artikelKategorie = document.getElementById('artikelKategorie');
+      const artikelDetails = document.getElementById('artikelDetails');
       
       const name = artikelName.value.trim();
       const keywords = artikelKeywords.value.trim();
       const menge = parseInt(artikelMenge.value) || 1;
       const lagerort_id = parseInt(lagerortSelect.value);
       const kategorie = artikelKategorie.value;
+      const details = artikelDetails.value.trim();
       
       if (!name || !lagerort_id) {
         showMessage('Bitte Artikelname und Lagerort wählen', 'error');
@@ -1274,7 +1253,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const res = await fetch(`${API_URL}/api/artikel`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie })
+          body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie, details })
         });
         
         if (!res.ok) {
@@ -1288,18 +1267,11 @@ document.addEventListener('DOMContentLoaded', () => {
         artikelName.value = '';
         artikelKeywords.value = '';
         artikelMenge.value = '1';
+        artikelDetails.value = '';
       } catch (err) {
         showMessage('Fehler: ' + err.message, 'error');
       }
     });
-  }
-  
-  if (saveEditBtn) {
-    saveEditBtn.addEventListener('click', saveEdit);
-  }
-  
-  if (cancelEditBtn) {
-    cancelEditBtn.addEventListener('click', cancelEdit);
   }
   
   if (confirmAusleiheBtn) {

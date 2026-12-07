@@ -668,3 +668,44 @@ input[type="password"]::-ms-clear {
   flex-wrap: wrap;
   align-items: center;
 }
+
+.btn-details {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+  color: white;
+}
+
+.btn-details:hover {
+  background: linear-gradient(135deg, #138496, #117a8b);
+}
+
+.details-text {
+  margin-top: 5px;
+  padding: 10px;
+  background-color: #e8f4f8;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+/* Details-Toggle in der Suche */
+.details-toggle {
+  margin-top: 5px;
+  padding: 5px 10px;
+  background-color: #e8f4f8;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #17a2b8;
+  display: inline-block;
+}
+
+.details-toggle:hover {
+  background-color: #d1ecf1;
+}
+
+.details-content {
+  margin-top: 5px;
+  padding: 10px;
+  background-color: #f0f7ff;
+  border-radius: 5px;
+  font-size: 14px;
+}

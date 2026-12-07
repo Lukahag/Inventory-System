@@ -339,11 +339,11 @@ app.delete('/api/lagerorte/:id', async (req, res) => {
 // ARTIKEL
 // ============================================
 
-// GET /api/artikel
+// GET /api/artikel – Alphabetisch sortiert
 app.get('/api/artikel', async (req, res) => {
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)`,
+      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&order=name.asc`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
@@ -362,7 +362,7 @@ app.get('/api/artikel', async (req, res) => {
 
 // POST /api/artikel
 app.post('/api/artikel', async (req, res) => {
-  const { name, menge, lagerort_id, eingelagert_von, keywords, kategorie } = req.body;
+  const { name, menge, lagerort_id, eingelagert_von, keywords, kategorie, details } = req.body;
   if (!name || !menge || !lagerort_id) {
     return res.status(400).json({ error: 'Name, Menge und Lagerort-ID sind erforderlich' });
   }
@@ -374,7 +374,7 @@ app.post('/api/artikel', async (req, res) => {
         'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, menge, lagerort_id, eingelagert_von, keywords, kategorie: kategorie || 'gebrauch' })
+      body: JSON.stringify({ name, menge, lagerort_id, eingelagert_von, keywords, kategorie: kategorie || 'gebrauch', details })
     });
     
     await checkSupabaseResponse(response);
@@ -388,7 +388,7 @@ app.post('/api/artikel', async (req, res) => {
 // PUT /api/artikel/:id
 app.put('/api/artikel/:id', async (req, res) => {
   const { id } = req.params;
-  const { name, menge, lagerort_id, keywords, kategorie } = req.body;
+  const { name, menge, lagerort_id, keywords, kategorie, details } = req.body;
   
   if (!name || !menge || !lagerort_id) {
     return res.status(400).json({ error: 'Name, Menge und Lagerort-ID sind erforderlich' });
@@ -402,7 +402,7 @@ app.put('/api/artikel/:id', async (req, res) => {
         'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie: kategorie || 'gebrauch' })
+      body: JSON.stringify({ name, menge, lagerort_id, keywords, kategorie: kategorie || 'gebrauch', details })
     });
     
     const data = await checkSupabaseResponse(response);
@@ -438,12 +438,17 @@ app.delete('/api/artikel/:id', async (req, res) => {
   }
 });
 
-// GET /api/artikel/search
+// GET /api/artikel/search – Alphabetisch sortiert
 app.get('/api/artikel/search', async (req, res) => {
   const query = req.query.query || '';
+  
+  if (!query) {
+    return res.json([]);
+  }
+  
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&or=(name.ilike.*${query}*,keywords.ilike.*${query}*)`,
+      `${SUPABASE_URL}/rest/v1/artikel?select=*,lagerorte(raum,schrank,fach)&or=(name.ilike.*${query}*,keywords.ilike.*${query}*)&order=name.asc`,
       {
         headers: {
           'apikey': SUPABASE_KEY,
