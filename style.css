@@ -1,3 +1,6 @@
+/* ============================================
+   RESET & BASIS
+   ============================================ */
 * {
   margin: 0;
   padding: 0;
@@ -11,7 +14,9 @@ body {
   min-height: 100vh;
 }
 
-/* Blauer Balken */
+/* ============================================
+   TOP-BAR
+   ============================================ */
 .top-bar {
   background-color: #004a99;
   height: 30px;
@@ -28,7 +33,9 @@ body {
   font-weight: bold;
 }
 
-/* Header */
+/* ============================================
+   HEADER (Desktop)
+   ============================================ */
 header {
   background-color: white;
   padding: 15px 0;
@@ -66,6 +73,35 @@ header {
   opacity: 0.8;
 }
 
+.header-title {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2c3e50;
+  padding: 0 20px;
+}
+
+/* Hamburger-Button (Desktop versteckt) */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #004a99;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background 0.3s;
+}
+
+.menu-toggle:hover {
+  background-color: #f0f2f5;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
 nav {
   display: flex;
   gap: 15px;
@@ -106,13 +142,18 @@ nav {
   color: #004a99;
 }
 
-/* Hauptinhalt */
+/* ============================================
+   CONTAINER
+   ============================================ */
 .container {
   max-width: 1200px;
   margin: 30px auto;
   padding: 0 20px;
 }
 
+/* ============================================
+   WILLKOMMENSBOX
+   ============================================ */
 .welcome-box {
   background: white;
   padding: 40px;
@@ -153,7 +194,9 @@ nav {
   transform: translateY(-2px);
 }
 
-/* Login-Box */
+/* ============================================
+   LOGIN-BOX
+   ============================================ */
 .login-box {
   background: white;
   padding: 40px;
@@ -187,7 +230,51 @@ nav {
   font-size: 14px;
 }
 
-/* Suchbereich */
+/* ============================================
+   PASSWORT-FELD MIT AUGE
+   ============================================ */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding: 12px;
+  padding-right: 40px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  font-size: 18px;
+  padding: 5px;
+  transition: color 0.3s;
+}
+
+.password-toggle:hover {
+  color: #004a99;
+}
+
+/* Browser-eigenes Auge verstecken */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* ============================================
+   SUCHBEREICH
+   ============================================ */
 .search-section {
   background: white;
   padding: 30px;
@@ -241,7 +328,9 @@ nav {
   color: #e74c3c;
 }
 
-/* Formulare */
+/* ============================================
+   SECTIONS & FORMULARE
+   ============================================ */
 .section {
   background: white;
   padding: 30px;
@@ -277,22 +366,24 @@ nav {
 }
 
 /* ============================================
-   VERSCHÖNERTE BUTTONS
+   BUTTONS
    ============================================ */
-
-/* Basis-Button */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px; /* Kleiner */
+  padding: 6px 12px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 12px; /* Kleiner */
+  font-size: 12px;
   font-weight: 600;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn i {
+  font-size: 14px;
 }
 
 .btn:hover {
@@ -304,7 +395,7 @@ nav {
   transform: translateY(0);
 }
 
-/* Ausleihen-Button */
+/* Ausleihen */
 .btn-ausleihen {
   background: linear-gradient(135deg, #3498db, #2980b9);
   color: white;
@@ -314,7 +405,7 @@ nav {
   background: linear-gradient(135deg, #2980b9, #1f6f9f);
 }
 
-/* Zurückgeben-Button */
+/* Zurückgeben */
 .btn-zurueckgeben {
   background: linear-gradient(135deg, #28a745, #218838);
   color: white;
@@ -324,7 +415,7 @@ nav {
   background: linear-gradient(135deg, #218838, #1e7e34);
 }
 
-/* Bearbeiten-Button */
+/* Bearbeiten */
 .btn-bearbeiten {
   background: linear-gradient(135deg, #ffc107, #e0a800);
   color: #333;
@@ -334,7 +425,7 @@ nav {
   background: linear-gradient(135deg, #e0a800, #c69500);
 }
 
-/* Löschen-Button */
+/* Löschen */
 .btn-loeschen {
   background: linear-gradient(135deg, #e74c3c, #c0392b);
   color: white;
@@ -344,7 +435,7 @@ nav {
   background: linear-gradient(135deg, #c0392b, #a93226);
 }
 
-/* Speichern-Button */
+/* Speichern */
 .btn-speichern {
   background: linear-gradient(135deg, #004a99, #003366);
   color: white;
@@ -354,7 +445,7 @@ nav {
   background: linear-gradient(135deg, #003366, #002244);
 }
 
-/* Abbrechen-Button */
+/* Abbrechen */
 .btn-abbrechen {
   background: linear-gradient(135deg, #6c757d, #5a6268);
   color: white;
@@ -364,7 +455,7 @@ nav {
   background: linear-gradient(135deg, #5a6268, #4e555b);
 }
 
-/* Bestätigen-Button */
+/* Bestätigen */
 .btn-bestaetigen {
   background: linear-gradient(135deg, #28a745, #218838);
   color: white;
@@ -374,8 +465,18 @@ nav {
   background: linear-gradient(135deg, #218838, #1e7e34);
 }
 
+/* Details */
+.btn-details {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+  color: white;
+}
+
+.btn-details:hover {
+  background: linear-gradient(135deg, #138496, #117a8b);
+}
+
 /* ============================================
-   FORMULAR-STYLING
+   EDIT-FORMULAR
    ============================================ */
 .edit-form {
   background: linear-gradient(135deg, #fff8e1, #fff3cd);
@@ -416,8 +517,24 @@ nav {
   outline: none;
 }
 
+/* Inline-Formular (unter dem Artikel) */
+.inline-form {
+  margin-top: 10px;
+  padding: 15px;
+  background-color: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+}
+
+.inline-form .form-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 /* ============================================
-   LISTEN-STYLING
+   LISTEN
    ============================================ */
 .list {
   list-style: none;
@@ -476,7 +593,105 @@ nav {
   flex-wrap: wrap;
 }
 
-/* Kürzel-Ausgabe */
+/* ============================================
+   DETAILS-TOGGLE (SUCHE)
+   ============================================ */
+.details-toggle {
+  margin-top: 5px;
+  padding: 5px 10px;
+  background-color: #e8f4f8;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #17a2b8;
+  display: inline-block;
+}
+
+.details-toggle:hover {
+  background-color: #d1ecf1;
+}
+
+.details-content {
+  margin-top: 5px;
+  padding: 10px;
+  background-color: #f0f7ff;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+/* Details-Text (Verwaltung) */
+.details-text {
+  margin-top: 5px;
+  padding: 10px;
+  background-color: #e8f4f8;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+/* ============================================
+   TOGGLE-SECTIONS
+   ============================================ */
+.toggle-btn {
+  width: 100%;
+  padding: 15px 20px;
+  background-color: #f0f2f5;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s;
+}
+
+.toggle-btn:hover {
+  background-color: #e0e4e8;
+}
+
+.toggle-btn i {
+  transition: transform 0.3s;
+}
+
+.toggle-btn.active i {
+  transform: rotate(180deg);
+}
+
+.toggle-content {
+  display: none;
+  padding: 20px;
+  margin-top: 10px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.toggle-content.open {
+  display: block;
+}
+
+/* ============================================
+   KATEGORIEN-LISTE
+   ============================================ */
+#kategorienList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+#kategorienList li:first-child {
+  font-weight: bold;
+  background-color: #f0f2f5;
+}
+
+/* ============================================
+   KÜRZEL-AUSGABE
+   ============================================ */
 .kuerzel-output {
   margin-top: 10px;
   padding: 10px;
@@ -486,7 +701,9 @@ nav {
   font-weight: bold;
 }
 
-/* Toast-Nachricht */
+/* ============================================
+   TOAST-NACHRICHT
+   ============================================ */
 .message-toast {
   position: fixed;
   top: 20px;
@@ -525,187 +742,263 @@ nav {
   }
 }
 
-/* Responsive */
-@media (max-width: 600px) {
+/* ============================================
+   MOBILE / RESPONSIVE (bis 768px)
+   ============================================ */
+@media (max-width: 768px) {
+  /* ---------- Header (Grid) ---------- */
   .header-container {
-    flex-direction: column;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "logo toggle"
+      "title title"
+      "nav nav";
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
   }
-  
+
+  .logo-container {
+    grid-area: logo;
+    justify-self: start;
+  }
+
+  .logo {
+    height: 40px;
+    max-width: 100%;
+  }
+
+  .menu-toggle {
+    grid-area: toggle;
+    justify-self: end;
+    display: block;
+    font-size: 22px;
+    padding: 6px 10px;
+  }
+
+  .header-title {
+    grid-area: title;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    padding: 0;
+  }
+
+  nav {
+    grid-area: nav;
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+
+  nav.open {
+    display: flex;
+  }
+
+  .nav-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 15px;
+    font-size: 15px;
+  }
+
+  /* ---------- Top-Bar ---------- */
+  .top-bar {
+    height: auto;
+    min-height: 30px;
+    padding: 5px 15px;
+  }
+
+  .user-display {
+    font-size: 12px;
+  }
+
+  /* ---------- Container ---------- */
+  .container {
+    margin: 15px auto;
+    padding: 0 12px;
+  }
+
+  /* ---------- Sections ---------- */
+  .section {
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .section h2 {
+    font-size: 18px;
+  }
+
+  /* ---------- Formulare ---------- */
   .form-group {
     flex-direction: column;
+    align-items: stretch;
   }
-  
+
   .form-group input,
   .form-group select {
     width: 100%;
+    min-width: 0;
+  }
+
+  .edit-form .form-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .edit-form input,
+  .edit-form select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ---------- Suche ---------- */
+  .search-group {
+    flex-direction: column;
+  }
+
+  .search-group .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    justify-content: center;
+  }
+
+  /* ---------- Listen ---------- */
+  .list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .list li .btn-group {
+    width: 100%;
+  }
+
+  .btn-group {
+    flex-wrap: wrap;
+  }
+
+  /* ---------- Willkommensbox ---------- */
+  .welcome-box {
+    padding: 25px 18px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 16px 20px;
+    font-size: 16px;
+  }
+
+  /* ---------- Login ---------- */
+  .login-box {
+    padding: 25px 18px;
+  }
+
+  /* ---------- Toggle-Button ---------- */
+  .toggle-btn {
+    font-size: 16px;
+    padding: 12px 15px;
+  }
+
+  /* ---------- Kategorien-Liste ---------- */
+  #kategorienList li {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  /* ---------- Toast ---------- */
+  .message-toast {
+    left: 15px;
+    right: 15px;
+    top: 15px;
+    font-size: 14px;
+    padding: 12px 18px;
   }
 }
 
-/* Schriftzug im Header */
-.header-title {
-  flex: 1;
-  text-align: center;
-  font-size: 16px;
-  font-weight: 600;
-  color: #2c3e50;
-  padding: 0 20px;
-}
+/* ============================================
+   SEHR KLEINE HANDYS (bis 400px)
+   ============================================ */
+@media (max-width: 400px) {
+  /* ---------- Top-Bar ---------- */
+  .top-bar {
+    height: auto;
+    min-height: 26px;
+    padding: 4px 12px;
+  }
 
-@media (max-width: 600px) {
+  .user-display {
+    font-size: 11px;
+  }
+
+  /* ---------- Header (Grid) ---------- */
+  .header-container {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "logo toggle"
+      "title title"
+      "nav nav";
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  .logo-container {
+    grid-area: logo;
+    justify-self: start;
+  }
+
+  .logo {
+    height: 34px;
+    max-width: 100%;
+  }
+
+  .menu-toggle {
+    grid-area: toggle;
+    justify-self: end;
+    display: block;
+    font-size: 20px;
+    padding: 5px 8px;
+  }
+
   .header-title {
-    font-size: 12px;
-    padding: 10px 0;
+    grid-area: title;
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    padding: 0;
   }
-}
 
-/* Passwort-Feld mit Auge-Symbol */
-.password-wrapper {
-  position: relative;
-  width: 100%;
-  margin-bottom: 15px;
-}
+  nav {
+    grid-area: nav;
+    width: 100%;
+  }
 
-.password-wrapper input {
-  width: 100%;
-  padding: 12px;
-  padding-right: 40px; /* Platz für das Auge */
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 16px;
-}
+  .nav-btn {
+    justify-content: center;
+    text-align: center;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
 
-.password-toggle {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #999;
-  font-size: 18px;
-  padding: 5px;
-  transition: color 0.3s;
-}
-
-.password-toggle:hover {
-  color: #004a99;
-}
-/* Verstecke das native Auge-Symbol des Browsers (Edge/Chrome) */
-input[type="password"]::-ms-reveal,
-input[type="password"]::-ms-clear {
-  display: none;
-}
-/* Toggle-Button */
-.toggle-btn {
-  width: 100%;
-  padding: 15px 20px;
-  background-color: #f0f2f5;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 18px;
-  font-weight: 600;
-  color: #2c3e50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: all 0.3s;
-}
-
-.toggle-btn:hover {
-  background-color: #e0e4e8;
-}
-
-.toggle-btn i {
-  transition: transform 0.3s;
-}
-
-.toggle-btn.active i {
-  transform: rotate(180deg);
-}
-
-/* Toggle-Inhalt */
-.toggle-content {
-  display: none;
-  padding: 20px;
-  margin-top: 10px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-}
-
-.toggle-content.open {
-  display: block;
-}
-
-.toggle-content {
-  display: none;
-  padding: 20px;
-  margin-top: 10px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-}
-
-.toggle-content.open {
-  display: block;
-}
-
-/* Inline-Formular */
-.inline-form {
-  margin-top: 10px;
-  padding: 15px;
-  background-color: #fff3cd;
-  border: 2px solid #ffc107;
-  border-radius: 8px;
-}
-
-.inline-form .form-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.btn-details {
-  background: linear-gradient(135deg, #17a2b8, #138496);
-  color: white;
-}
-
-.btn-details:hover {
-  background: linear-gradient(135deg, #138496, #117a8b);
-}
-
-.details-text {
-  margin-top: 5px;
-  padding: 10px;
-  background-color: #e8f4f8;
-  border-radius: 5px;
-  font-size: 14px;
-}
-
-/* Details-Toggle in der Suche */
-.details-toggle {
-  margin-top: 5px;
-  padding: 5px 10px;
-  background-color: #e8f4f8;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #17a2b8;
-  display: inline-block;
-}
-
-.details-toggle:hover {
-  background-color: #d1ecf1;
-}
-
-.details-content {
-  margin-top: 5px;
-  padding: 10px;
-  background-color: #f0f7ff;
-  border-radius: 5px;
-  font-size: 14px;
+  /* ---------- Buttons ---------- */
+  .btn {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
 }

@@ -19,10 +19,16 @@
           <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
         </a>
       </div>
+
       <div class="header-title">
         <span>Labore der Optoelektronik und Photonische Systeme</span>
       </div>
-      <nav>
+
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menü öffnen">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav id="mainNav">
         <button onclick="window.location.href='suche.html'" class="nav-btn active">
           <i class="fa-solid fa-magnifying-glass"></i> Suche
         </button>
@@ -51,6 +57,9 @@
       </button>
       <div id="artikelSucheSection" class="toggle-content open">
         <div class="search-group">
+          <select id="kategorieFilter">
+            <option value="">Alle Kategorien</option>
+          </select>
           <div class="search-input-wrapper">
             <input type="text" id="searchInput" placeholder="Suche nach Artikel..." />
             <button id="clearSearchBtn" class="clear-btn" title="Eingabe löschen">&times;</button>
@@ -79,28 +88,6 @@
           </button>
         </div>
         <div id="lagerplatzResults" class="results-list"></div>
-      </div>
-    </div>
-
-    <!-- Bearbeiten-Formular (versteckt) -->
-    <div id="editForm" class="edit-form" style="display: none;">
-      <h3>Artikel bearbeiten</h3>
-      <div class="form-group">
-        <input type="hidden" id="editArtikelId" />
-        <input type="text" id="editArtikelName" placeholder="Artikelname" />
-        <input type="text" id="editArtikelKeywords" placeholder="Keywords (kommagetrennt)" />
-        <input type="number" id="editArtikelMenge" placeholder="Menge" min="1" value="1" />
-        <select id="editLagerortSelect"></select>
-        <select id="editArtikelKategorie">
-          <option value="gebrauch">Gebrauchsgut</option>
-          <option value="verbrauch">Verbrauchsgut</option>
-        </select>
-        <button id="saveEditBtn" class="btn btn-speichern">
-          <i class="fa-solid fa-floppy-disk"></i> Speichern
-        </button>
-        <button id="cancelEditBtn" class="btn btn-abbrechen">
-          <i class="fa-solid fa-xmark"></i> Abbrechen
-        </button>
       </div>
     </div>
 

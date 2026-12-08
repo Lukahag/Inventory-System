@@ -19,10 +19,16 @@
           <img src="Logo-Universitaet-Rostock.png" alt="Universität Rostock" class="logo" />
         </a>
       </div>
+
       <div class="header-title">
         <span>Labore der Optoelektronik und Photonische Systeme</span>
       </div>
-      <nav>
+
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menü öffnen">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav id="mainNav">
         <button onclick="window.location.href='suche.html'" class="nav-btn">
           <i class="fa-solid fa-magnifying-glass"></i> Suche
         </button>
