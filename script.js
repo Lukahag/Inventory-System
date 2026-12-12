@@ -2,6 +2,29 @@
 const API_URL = '';;
 
 // ============================================
+// ZUGRIFFSSCHUTZ
+// ============================================
+function checkAccess() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const currentPage = window.location.pathname.split('/').pop();
+  
+  // Seiten, die OHNE Login erlaubt sind
+  const erlaubteSeiten = ['index.html', 'login.html', 'passwort-aendern.html'];
+  
+  // Wenn nicht angemeldet und Seite nicht erlaubt → zur Login-Seite
+  if (!user && !erlaubteSeiten.includes(currentPage)) {
+    window.location.href = 'login.html';
+    return;
+  }
+  
+  // Wenn angemeldet und auf Login-Seite → zur Startseite
+  if (user && currentPage === 'login.html') {
+    window.location.href = 'index.html';
+    return;
+  }
+}
+
+// ============================================
 // MOBILES MENÜ
 // ============================================
 function toggleMenu() {
@@ -1020,6 +1043,7 @@ function showMessage(text, type = 'success') {
 // EVENT-LISTENER
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
+  checkAccess();
   const adminPage = document.getElementById('adminPage');
   if (adminPage) { checkAdminAccess(); loadAusgelieheneArtikel(); }
 
