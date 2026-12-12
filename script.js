@@ -102,21 +102,49 @@ function checkAdminAccess() {
 // ============================================
 function checkLoginStatus() {
   const user = JSON.parse(localStorage.getItem('user'));
-  if (!user) return;
-  const loginBtn = document.getElementById('loginBtn');
-  const logoutBtn = document.getElementById('logoutBtn');
+
+  const navLogin = document.getElementById('navLogin');
+  const navSuche = document.getElementById('navSuche');
+  const navVerwaltung = document.getElementById('navVerwaltung');
+  const navProfil = document.getElementById('navProfil');
+  const navAdmin = document.getElementById('navAdmin');
+  const navLogout = document.getElementById('navLogout');
+
+  if (user) {
+    // Angemeldet → Login verstecken, Rest zeigen
+    if (navLogin) navLogin.style.display = 'none';
+    if (navSuche) navSuche.style.display = 'flex';
+    if (navVerwaltung) navVerwaltung.style.display = 'flex';
+    if (navProfil) navProfil.style.display = 'flex';
+    if (navLogout) navLogout.style.display = 'flex';
+    if (navAdmin) navAdmin.style.display = user.ist_admin ? 'flex' : 'none';
+  } else {
+    // Nicht angemeldet → NUR Login zeigen
+    if (navLogin) navLogin.style.display = 'flex';
+    if (navSuche) navSuche.style.display = 'none';
+    if (navVerwaltung) navVerwaltung.style.display = 'none';
+    if (navProfil) navProfil.style.display = 'none';
+    if (navAdmin) navAdmin.style.display = 'none';
+    if (navLogout) navLogout.style.display = 'none';
+  }
+
+  // Startseite: Willkommens-Buttons
   const welcomeLoginBtn = document.getElementById('welcomeLoginBtn');
   const welcomeSucheBtn = document.getElementById('welcomeSucheBtn');
   const welcomeVerwaltungBtn = document.getElementById('welcomeVerwaltungBtn');
   const welcomeText = document.getElementById('welcomeText');
-  if (loginBtn) loginBtn.style.display = 'none';
-  if (logoutBtn) logoutBtn.style.display = 'block';
-  if (welcomeLoginBtn) welcomeLoginBtn.style.display = 'none';
-  if (welcomeSucheBtn) welcomeSucheBtn.style.display = 'block';
-  if (welcomeVerwaltungBtn) welcomeVerwaltungBtn.style.display = 'block';
-  if (welcomeText) welcomeText.textContent = `Willkommen, ${user.vorname} ${user.nachname}!`;
-  const adminBtn = document.getElementById('adminBtn');
-  if (adminBtn && user.ist_admin) adminBtn.style.display = 'block';
+
+  if (user) {
+    if (welcomeLoginBtn) welcomeLoginBtn.style.display = 'none';
+    if (welcomeSucheBtn) welcomeSucheBtn.style.display = 'block';
+    if (welcomeVerwaltungBtn) welcomeVerwaltungBtn.style.display = 'block';
+    if (welcomeText) welcomeText.textContent = `Willkommen, ${user.vorname} ${user.nachname}!`;
+  } else {
+    if (welcomeLoginBtn) welcomeLoginBtn.style.display = 'block';
+    if (welcomeSucheBtn) welcomeSucheBtn.style.display = 'none';
+    if (welcomeVerwaltungBtn) welcomeVerwaltungBtn.style.display = 'none';
+    if (welcomeText) welcomeText.textContent = 'Bitte melde dich an, um fortzufahren:';
+  }
 }
 
 // ============================================
@@ -1052,8 +1080,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   checkLoginStatus();
 
-  const adminBtn = document.getElementById('adminBtn');
-  if (adminBtn && currentUser && currentUser.ist_admin) adminBtn.style.display = 'block';
+  const navAdmin = document.getElementById('navAdmin');
+  if (navAdmin && currentUser && currentUser.ist_admin) navAdmin.style.display = 'flex';
 
   const loginForm = document.getElementById('loginForm');
   if (loginForm) loginForm.addEventListener('submit', (e) => { e.preventDefault(); login(); });

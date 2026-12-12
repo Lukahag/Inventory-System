@@ -25,23 +25,26 @@
       <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menü öffnen">
         <i class="fa-solid fa-bars"></i>
       </button>
-      <nav id="mainNav">
-        <button onclick="window.location.href='suche.html'" class="nav-btn">
-          <i class="fa-solid fa-magnifying-glass"></i> Suche
-        </button>
-        <button onclick="window.location.href='verwaltung.html'" class="nav-btn active">
-          <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
-        </button>
-        <button onclick="window.location.href='profil.html'" class="nav-btn">
-          <i class="fa-solid fa-user"></i> Profil
-        </button>
-        <button id="adminBtn" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
-          <i class="fa-solid fa-user-shield"></i> Admin
-        </button>
-        <button onclick="logout()" class="nav-btn">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-        </button>
-      </nav>
+<nav id="mainNav">
+  <button id="navLogin" onclick="window.location.href='login.html'" class="nav-btn">
+    <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+  </button>
+  <button id="navSuche" onclick="window.location.href='suche.html'" class="nav-btn" style="display: none;">
+    <i class="fa-solid fa-magnifying-glass"></i> Suche
+  </button>
+  <button id="navVerwaltung" onclick="window.location.href='verwaltung.html'" class="nav-btn" style="display: none;">
+    <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
+  </button>
+  <button id="navProfil" onclick="window.location.href='profil.html'" class="nav-btn" style="display: none;">
+    <i class="fa-solid fa-user"></i> Profil
+  </button>
+  <button id="navAdmin" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
+    <i class="fa-solid fa-user-shield"></i> Admin
+  </button>
+  <button id="navLogout" onclick="logout()" class="nav-btn" style="display: none;">
+    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+  </button>
+</nav>
     </div>
   </header>
 
