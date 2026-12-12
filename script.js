@@ -431,6 +431,7 @@ async function loadBoxen() {
       } else {
         boxen.forEach(box => {
           const li = document.createElement('li');
+          li.setAttribute('data-box-id', box.id);
           const anzahl = counts[box.id] || 0;
           let status, buttons;
           if (box.ausgeliehen_von) {
@@ -439,7 +440,7 @@ async function loadBoxen() {
           } else {
             const lager = box.lagerorte ? box.lagerorte.code : 'kein Lagerplatz';
             status = `Lagerplatz: ${lager}`;
-            buttons = `<button class="btn btn-bearbeiten" onclick="editBox(${box.id})"><i class="fa-solid fa-pen"></i> Umlagern</button>
+            buttons = `<button class="btn btn-bearbeiten" onclick="editBox(${box.id})"><i class="fa-solid fa-pen"></i> Bearbeiten</button>
               <button class="btn btn-ausleihen" onclick="ausleihenBox(${box.id})"><i class="fa-solid fa-arrow-right"></i> Ausleihen</button>`;
           }
           li.innerHTML = `<span><strong>${box.code}</strong> – ${anzahl} Artikel<br>${status}${box.details ? '<br>' + box.details : ''}</span>
@@ -463,29 +464,68 @@ async function loadBoxen() {
   } catch (err) { console.error('Fehler beim Laden der Boxen:', err); }
 }
 
+// Box inline bearbeiten (unter der Box)
 async function editBox(id) {
-  const form = document.getElementById('boxEditForm');
+  const existing = document.querySelector('.inline-box-form');
+  if (existing) existing.remove();
+
+  const boxElement = document.querySelector(`[data-box-id="${id}"]`);
+  if (!boxElement) return;
+
   try {
-    const res = await fetch(`${API_URL}/api/boxen`);
-    const boxen = await res.json();
+    const resBoxen = await fetch(`${API_URL}/api/boxen`);
+    const boxen = await resBoxen.json();
     const box = boxen.find(b => b.id === id);
     if (!box) { showMessage('Box nicht gefunden', 'error'); return; }
-    document.getElementById('editBoxId').value = box.id;
-    document.getElementById('editBoxCode').value = box.code;
-    document.getElementById('editBoxDetails').value = box.details || '';
-    document.getElementById('editBoxLagerortSelect').value = box.lagerort_id || '';
-    form.style.display = 'block';
-    form.scrollIntoView({ behavior: 'smooth' });
-  } catch (err) { showMessage('Fehler: ' + err.message, 'error'); }
+
+    const resLagerorte = await fetch(`${API_URL}/api/lagerorte`);
+    const lagerorte = await resLagerorte.json();
+
+    const resArtikel = await fetch(`${API_URL}/api/artikel`);
+    const artikel = await resArtikel.json();
+    const artikelInBox = Array.isArray(artikel) ? artikel.filter(a => a.box_id === id) : [];
+
+    const form = document.createElement('div');
+    form.className = 'edit-form inline-box-form';
+    form.innerHTML = `
+      <h3>Box bearbeiten</h3>
+      <div class="form-group">
+        <input type="text" id="editBoxCode" value="${box.code}" placeholder="Box-Code" />
+        <input type="text" id="editBoxDetails" value="${box.details || ''}" placeholder="Beschreibung (optional)" />
+        <select id="editBoxLagerortSelect">
+          <option value="">Wähle Lagerplatz</option>
+          ${lagerorte.map(l => `<option value="${l.id}" ${l.id === box.lagerort_id ? 'selected' : ''}>${l.code}</option>`).join('')}
+        </select>
+        <button class="btn btn-speichern" onclick="saveBox(${id})"><i class="fa-solid fa-floppy-disk"></i> Speichern</button>
+        <button class="btn btn-abbrechen" onclick="cancelInlineBoxForm()"><i class="fa-solid fa-xmark"></i> Abbrechen</button>
+      </div>
+      <h4>Artikel in dieser Box:</h4>
+      <ul class="list">
+        ${artikelInBox.length === 0
+          ? '<li>Keine Artikel in dieser Box.</li>'
+          : artikelInBox.map(a => `
+              <li>
+                <span><strong>${a.name}</strong>${a.kategorie !== 'verbrauch' ? ` - ${a.menge} Stück` : ''}</span>
+                <button class="btn btn-loeschen" onclick="removeArtikelAusBox(${a.id}, ${id})"><i class="fa-solid fa-xmark"></i> Entfernen</button>
+              </li>
+            `).join('')
+        }
+      </ul>
+    `;
+    boxElement.appendChild(form);
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) { showMessage('Fehler beim Laden: ' + err.message, 'error'); }
 }
 
-async function saveBox() {
-  const id = parseInt(document.getElementById('editBoxId').value);
-  const code = document.getElementById('editBoxCode').value.trim();
-  const lagerort_id = document.getElementById('editBoxLagerortSelect').value
-    ? parseInt(document.getElementById('editBoxLagerortSelect').value) : null;
-  const details = document.getElementById('editBoxDetails').value.trim();
+async function saveBox(id) {
+  const form = document.querySelector('.inline-box-form');
+  const code = form.querySelector('#editBoxCode').value.trim();
+  const details = form.querySelector('#editBoxDetails').value.trim();
+  const lagerort_id = form.querySelector('#editBoxLagerortSelect').value
+    ? parseInt(form.querySelector('#editBoxLagerortSelect').value) : null;
+
   if (!code) { showMessage('Box-Code erforderlich', 'error'); return; }
+
   try {
     const res = await fetch(`${API_URL}/api/boxen/${id}`, {
       method: 'PUT',
@@ -494,15 +534,51 @@ async function saveBox() {
     });
     if (!res.ok) { const d = await res.json(); showMessage('Fehler: ' + d.error, 'error'); return; }
     showMessage('Box aktualisiert!', 'success');
-    cancelBox();
+    cancelInlineBoxForm();
     loadBoxen();
     loadArtikel();
   } catch (err) { showMessage('Fehler: ' + err.message, 'error'); }
 }
 
-function cancelBox() {
-  const form = document.getElementById('boxEditForm');
-  if (form) form.style.display = 'none';
+function cancelInlineBoxForm() {
+  const existing = document.querySelector('.inline-box-form');
+  if (existing) existing.remove();
+}
+
+// Artikel aus Box entfernen
+async function removeArtikelAusBox(artikelId, boxId) {
+  if (!confirm('Artikel aus der Box entfernen?')) return;
+  try {
+    const resBoxen = await fetch(`${API_URL}/api/boxen`);
+    const boxen = await resBoxen.json();
+    const box = boxen.find(b => b.id === boxId);
+
+    const resArtikel = await fetch(`${API_URL}/api/artikel`);
+    const artikel = await resArtikel.json();
+    const a = artikel.find(x => x.id === artikelId);
+    if (!a) { showMessage('Artikel nicht gefunden', 'error'); return; }
+
+    const res = await fetch(`${API_URL}/api/artikel/${artikelId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: a.name,
+        menge: a.menge,
+        lagerort_id: box ? box.lagerort_id : null,
+        keywords: a.keywords || '',
+        kategorie: a.kategorie || 'gebrauch',
+        details: a.details || '',
+        kategorie_id: a.kategorie_id || null,
+        box_id: null
+      })
+    });
+    if (!res.ok) { const d = await res.json(); showMessage('Fehler: ' + d.error, 'error'); return; }
+    showMessage('Artikel aus Box entfernt!', 'success');
+    cancelInlineBoxForm();
+    loadBoxen();
+    loadArtikel();
+    editBox(boxId); // Formular neu öffnen, damit die Liste aktualisiert ist
+  } catch (err) { showMessage('Fehler: ' + err.message, 'error'); }
 }
 
 async function ausleihenBox(id) {
@@ -564,7 +640,6 @@ async function deleteBox(id) {
     else showMessage('Fehler beim Löschen', 'error');
   } catch (err) { showMessage('Fehler: ' + err.message, 'error'); }
 }
-
 // ============================================
 // ARTIKEL ANZEIGEN
 // ============================================

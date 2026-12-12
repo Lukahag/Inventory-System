@@ -1001,4 +1001,24 @@ input[type="password"]::-ms-clear {
     font-size: 11px;
     padding: 6px 10px;
   }
+}/* Inline-Box-Formular */
+.inline-box-form {
+  margin-top: 10px;
+  padding: 15px;
+  background-color: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
 }
+
+.inline-box-form h4 {
+  margin-top: 15px;
+  margin-bottom: 10px;
+  color: #856404;
+  font-size: 15px;
+}
+
+.inline-box-form .list li {
+  flex-direction: row;
+  align-items: center;
+}
+

@@ -25,26 +25,26 @@
       <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menü öffnen">
         <i class="fa-solid fa-bars"></i>
       </button>
-<nav id="mainNav">
-  <button id="navLogin" onclick="window.location.href='login.html'" class="nav-btn">
-    <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
-  </button>
-  <button id="navSuche" onclick="window.location.href='suche.html'" class="nav-btn" style="display: none;">
-    <i class="fa-solid fa-magnifying-glass"></i> Suche
-  </button>
-  <button id="navVerwaltung" onclick="window.location.href='verwaltung.html'" class="nav-btn" style="display: none;">
-    <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
-  </button>
-  <button id="navProfil" onclick="window.location.href='profil.html'" class="nav-btn" style="display: none;">
-    <i class="fa-solid fa-user"></i> Profil
-  </button>
-  <button id="navAdmin" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
-    <i class="fa-solid fa-user-shield"></i> Admin
-  </button>
-  <button id="navLogout" onclick="logout()" class="nav-btn" style="display: none;">
-    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-  </button>
-</nav>
+      <nav id="mainNav">
+        <button id="navLogin" onclick="window.location.href='login.html'" class="nav-btn">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+        </button>
+        <button id="navSuche" onclick="window.location.href='suche.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-magnifying-glass"></i> Suche
+        </button>
+        <button id="navVerwaltung" onclick="window.location.href='verwaltung.html'" class="nav-btn active" style="display: none;">
+          <i class="fa-solid fa-boxes-stacked"></i> Verwaltung
+        </button>
+        <button id="navProfil" onclick="window.location.href='profil.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-user"></i> Profil
+        </button>
+        <button id="navAdmin" onclick="window.location.href='admin.html'" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+        <button id="navLogout" onclick="logout()" class="nav-btn" style="display: none;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -129,23 +129,6 @@
           </button>
         </div>
         <ul id="artikelList" class="list"></ul>
-      </div>
-    </div>
-
-    <!-- Box bearbeiten / umlagern -->
-    <div id="boxEditForm" class="edit-form" style="display: none;">
-      <h3>Box umlagern / bearbeiten</h3>
-      <div class="form-group">
-        <input type="hidden" id="editBoxId" />
-        <input type="text" id="editBoxCode" placeholder="Box-Code" />
-        <select id="editBoxLagerortSelect"></select>
-        <input type="text" id="editBoxDetails" placeholder="Details (optional)" />
-        <button id="saveBoxBtn" class="btn btn-speichern">
-          <i class="fa-solid fa-floppy-disk"></i> Speichern
-        </button>
-        <button id="cancelBoxBtn" class="btn btn-abbrechen">
-          <i class="fa-solid fa-xmark"></i> Abbrechen
-        </button>
       </div>
     </div>
 
